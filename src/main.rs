@@ -1,4 +1,5 @@
 // Aether prototype entry point (the event-sourced store).
+// prototype entry point for Aether
 mod words;
 
 fn greet(name: &str) -> String {
