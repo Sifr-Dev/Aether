@@ -70,7 +70,7 @@ storage, WASM execution, the UI and all applications are incomplete or stubs.
 
 ```sh
 git clone https://github.com/Sifr-Dev/Aether.git
-cd verrev
+cd Aether
 cargo build --workspace --locked
 cargo test --workspace --locked -- --test-threads=1
 ```
