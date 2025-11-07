@@ -1,5 +1,5 @@
 [package]
-name = "verrev-social"
+name = "aether-social"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
