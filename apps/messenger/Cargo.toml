@@ -1,10 +1,10 @@
 [package]
-name = "verrev-messenger"
+name = "aether-messenger"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 
 [dependencies]
-verrev-hash = { workspace = true }
-verrev-crypto = { workspace = true }
-verrev-identity = { workspace = true }
+aether-hash = { workspace = true }
+aether-crypto = { workspace = true }
+aether-identity = { workspace = true }

@@ -2,33 +2,33 @@
 resolver = "2"
 members = [
     # Layer 0 — Foundation
-    "libs/verrev-syscall",
-    "libs/verrev-hash",
+    "libs/aether-syscall",
+    "libs/aether-hash",
     # Layer 1 — Core Primitives
-    "libs/verrev-crypto",
-    "libs/verrev-identity",
-    "libs/verrev-capability",
+    "libs/aether-crypto",
+    "libs/aether-identity",
+    "libs/aether-capability",
     # Layer 2 — Local Storage
-    "libs/verrev-store",
-    "libs/verrev-fs",
+    "libs/aether-store",
+    "libs/aether-fs",
     # Layer 3 — Transport
-    "libs/verrev-transport",
-    "libs/verrev-relay",
+    "libs/aether-transport",
+    "libs/aether-relay",
     # Layer 4 — Mesh Network
-    "libs/verrev-p2p",
-    "libs/verrev-mesh",
-    "libs/verrev-name",
+    "libs/aether-p2p",
+    "libs/aether-mesh",
+    "libs/aether-name",
     # Layer 5 — State & Replication
-    "libs/verrev-sync",
-    "libs/verrev-diststore",
+    "libs/aether-sync",
+    "libs/aether-diststore",
     # Layer 6 — Compute
-    "libs/verrev-runtime",
-    "libs/verrev-compute",
-    "libs/verrev-db",
+    "libs/aether-runtime",
+    "libs/aether-compute",
+    "libs/aether-db",
     # Layer 7 — Interface
-    "libs/verrev-ui",
+    "libs/aether-ui",
     # Test Infrastructure
-    "libs/verrev-net",
+    "libs/aether-net",
     # Applications
     "apps/messenger",
     "apps/fileshare",
@@ -48,20 +48,20 @@ license = "MIT OR Apache-2.0"
 
 [workspace.dependencies]
 # Layer 0
-verrev-syscall = { path = "libs/verrev-syscall" }
-verrev-hash = { path = "libs/verrev-hash" }
+aether-syscall = { path = "libs/aether-syscall" }
+aether-hash = { path = "libs/aether-hash" }
 # Layer 1
-verrev-crypto = { path = "libs/verrev-crypto" }
-verrev-identity = { path = "libs/verrev-identity" }
-verrev-capability = { path = "libs/verrev-capability" }
+aether-crypto = { path = "libs/aether-crypto" }
+aether-identity = { path = "libs/aether-identity" }
+aether-capability = { path = "libs/aether-capability" }
 # Layer 2
-verrev-store = { path = "libs/verrev-store" }
+aether-store = { path = "libs/aether-store" }
 # Layer 3
-verrev-transport = { path = "libs/verrev-transport" }
+aether-transport = { path = "libs/aether-transport" }
 # Layer 4
 # Layer 5
 # Layer 6
-verrev-runtime = { path = "libs/verrev-runtime" }
+aether-runtime = { path = "libs/aether-runtime" }
 # Layer 7
 # Test Infrastructure
 

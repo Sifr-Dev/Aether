@@ -1,5 +1,5 @@
 [package]
-name = "verrev-host"
+name = "aether-host"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

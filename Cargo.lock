@@ -3,186 +3,186 @@
 version = 4
 
 [[package]]
-name = "verrev-capability"
+name = "aether-capability"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
- "verrev-identity",
+ "aether-hash",
+ "aether-identity",
 ]
 
 [[package]]
-name = "verrev-compute"
+name = "aether-compute"
 version = "0.1.0"
 dependencies = [
- "verrev-capability",
- "verrev-hash",
- "verrev-identity",
- "verrev-runtime",
+ "aether-capability",
+ "aether-hash",
+ "aether-identity",
+ "aether-runtime",
 ]
 
 [[package]]
-name = "verrev-compute-node"
+name = "aether-compute-node"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-crypto"
+name = "aether-crypto"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
- "verrev-syscall",
+ "aether-hash",
+ "aether-syscall",
 ]
 
 [[package]]
-name = "verrev-db"
+name = "aether-db"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-diststore"
+name = "aether-diststore"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
- "verrev-identity",
- "verrev-store",
+ "aether-crypto",
+ "aether-hash",
+ "aether-identity",
+ "aether-store",
 ]
 
 [[package]]
-name = "verrev-fileshare"
+name = "aether-fileshare"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-fs"
+name = "aether-fs"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-hash"
+name = "aether-hash"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-host"
+name = "aether-host"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-identity"
+name = "aether-identity"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
+ "aether-crypto",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-media"
+name = "aether-media"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-mesh"
+name = "aether-mesh"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-identity",
+ "aether-crypto",
+ "aether-identity",
 ]
 
 [[package]]
-name = "verrev-messenger"
+name = "aether-messenger"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
- "verrev-identity",
+ "aether-crypto",
+ "aether-hash",
+ "aether-identity",
 ]
 
 [[package]]
-name = "verrev-name"
+name = "aether-name"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
- "verrev-identity",
- "verrev-syscall",
+ "aether-crypto",
+ "aether-hash",
+ "aether-identity",
+ "aether-syscall",
 ]
 
 [[package]]
-name = "verrev-net"
+name = "aether-net"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-p2p"
+name = "aether-p2p"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
- "verrev-identity",
- "verrev-transport",
+ "aether-crypto",
+ "aether-hash",
+ "aether-identity",
+ "aether-transport",
 ]
 
 [[package]]
-name = "verrev-relay"
+name = "aether-relay"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
- "verrev-identity",
- "verrev-syscall",
+ "aether-hash",
+ "aether-identity",
+ "aether-syscall",
 ]
 
 [[package]]
-name = "verrev-runtime"
+name = "aether-runtime"
 version = "0.1.0"
 dependencies = [
- "verrev-capability",
- "verrev-crypto",
- "verrev-hash",
+ "aether-capability",
+ "aether-crypto",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-search"
+name = "aether-search"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-shell"
+name = "aether-shell"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-social"
+name = "aether-social"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-store"
+name = "aether-store"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-sync"
+name = "aether-sync"
 version = "0.1.0"
 dependencies = [
- "verrev-hash",
+ "aether-hash",
 ]
 
 [[package]]
-name = "verrev-syscall"
+name = "aether-syscall"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-transport"
+name = "aether-transport"
 version = "0.1.0"
 dependencies = [
- "verrev-crypto",
- "verrev-hash",
- "verrev-identity",
- "verrev-syscall",
+ "aether-crypto",
+ "aether-hash",
+ "aether-identity",
+ "aether-syscall",
 ]
 
 [[package]]
-name = "verrev-ui"
+name = "aether-ui"
 version = "0.1.0"
 
 [[package]]
-name = "verrev-vault"
+name = "aether-vault"
 version = "0.1.0"

@@ -1,0 +1,11 @@
+[package]
+name = "aether-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aether-crypto = { workspace = true }
+aether-capability = { workspace = true }
+aether-hash = { workspace = true }
+
