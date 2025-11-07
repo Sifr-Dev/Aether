@@ -1,9 +1,0 @@
-[package]
-name = "verrev-mesh"
-version.workspace = true
-edition.workspace = true
-license.workspace = true
-
-[dependencies]
-verrev-identity = { workspace = true }
-verrev-crypto = { workspace = true }
