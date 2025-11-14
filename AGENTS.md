@@ -1,4 +1,4 @@
-# Verrev — Agent Context
+# Aether — Agent Context
 
 ## Project
 
@@ -16,16 +16,16 @@ Vertically-integrated P2P OS + network from scratch in `#![no_std]` Rust. Replac
 ## Dependency Chain
 
 ```
-verrev-syscall  verrev-hash           Layer 0: Foundation
-  └── verrev-crypto                   Layer 1: Core Primitives
-       └── verrev-identity
-            └── verrev-capability
-                 ├── verrev-store → verrev-fs
-                 └── verrev-transport → verrev-p2p → verrev-relay → verrev-mesh
-                      ├── verrev-name
-                      ├── verrev-sync → verrev-diststore
-                      └── verrev-runtime → verrev-compute → verrev-db
-                           └── verrev-ui → apps
+aether-syscall  aether-hash           Layer 0: Foundation
+  └── aether-crypto                   Layer 1: Core Primitives
+       └── aether-identity
+            └── aether-capability
+                 ├── aether-store → aether-fs
+                 └── aether-transport → aether-p2p → aether-relay → aether-mesh
+                      ├── aether-name
+                      ├── aether-sync → aether-diststore
+                      └── aether-runtime → aether-compute → aether-db
+                           └── aether-ui → apps
 ```
 
 No circular deps. Each layer depends only on layers below.
@@ -33,7 +33,7 @@ No circular deps. Each layer depends only on layers below.
 ## Codebase Audit (2025-01-06)
 
 **Build:** `cargo build` — 0 errors, 8 warnings (all pre-existing dead code).
-**Tests:** `cargo test —test-threads=1` — 31 total: 27 verrev-crypto + 2 verrev-hash + 2 verrev-p2p.
+**Tests:** `cargo test —test-threads=1` — 31 total: 27 aether-crypto + 2 aether-hash + 2 aether-p2p.
 **Workspace:** 28 crates (19 libs + 9 apps).
 **Lines:** ~5500 across all library source files (excluding tests).
 
@@ -41,11 +41,11 @@ No circular deps. Each layer depends only on layers below.
 
 ### Layer 0 — Foundation
 
-#### verrev-hash/src/sha3.rs (234 lines) — ✅ Perfect
+#### aether-hash/src/sha3.rs (234 lines) — ✅ Perfect
 SHA-3 Keccak-f[1600], SHA3-256/512, SHAKE128/256. RC from LFSR formula, RHO from `(t(t+1)/2) mod 64`. KAT-verified.
 - No Rule 19 violations. Absorb silently returns on squeeze (acceptable for sponge API).
 
-#### verrev-syscall/src/linux.rs (186 lines) — ⚠️ 2 violations
+#### aether-syscall/src/linux.rs (186 lines) — ⚠️ 2 violations
 Raw Linux syscall shim (inline asm). getrandom, socket, sendto, recvfrom, mmap, exit work.
 - **V1: `#![allow(dead_code)]`** — Rule 18/19 violation. Remove it.
 - **V2: Missing read/write/open wrappers** — SYS_READ/SYS_WRITE/SYS_OPEN constants defined but no functions wrapping them.
@@ -53,26 +53,26 @@ Raw Linux syscall shim (inline asm). getrandom, socket, sendto, recvfrom, mmap, 
 - **V4: Magic number 28** — sockaddr_storage size should be named constant (SOCKADDR_MAX or similar).
 - **V5: Return value unchecked** — now_nanos() calls syscall without checking result.
 
-#### verrev-syscall/src/types.rs (54 lines) — ✅ Perfect
+#### aether-syscall/src/types.rs (54 lines) — ✅ Perfect
 SyscallError, ErrnoKind, Fd, Pid type aliases. Correct for Phase 0.
 
 ---
 
 ### Layer 1 — Core Primitives
 
-#### verrev-crypto/src/util.rs (36 lines) — ✅ Perfect
+#### aether-crypto/src/util.rs (36 lines) — ✅ Perfect
 ct_eq, ct_select, ct_swap, fill_random, random_u64.
 - fill_random should retry on EINTR (getrandom interruption). Minor.
 
-#### verrev-crypto/src/kyber.rs (764 lines) — ⚠️ 4 violations
+#### aether-crypto/src/kyber.rs (764 lines) — ⚠️ 4 violations
 Full ML-KEM-1024. NTT, basemul, CPAPKE, CCAKEM. 10 tests pass.
 - **V1: POLYVECBYTES defined but never used** (dead code warning).
 - **V2: poly_sub defined but never used** (dead code warning).
 - **V3: polyveck_frombytes defined but never used** (dead code warning).
 - **V4: generate_keypair (line 220) duplicates ccakem_keygen** — two key generation functions, one dead. Keep ccakem_keygen, remove generate_keypair (or make test-only).
 
-#### verrev-crypto/src/dilithium.rs (1762 lines) — ⚠️ 8 violations
-Full ML-DSA-87. 11 Dilithium tests + 10 Kyber + 6 AEAD = 27 in verrev-crypto.
+#### aether-crypto/src/dilithium.rs (1762 lines) — ⚠️ 8 violations
+Full ML-DSA-87. 11 Dilithium tests + 10 Kyber + 6 AEAD = 27 in aether-crypto.
 - **V1 (FIXED): Hardcoded zeta table** — replaced with formula: `zetas[i] = R · ζ^(2·br7(i))` for i=1..127, `R · ζ^(2·br7(i-128)+1)` for i=128..255. Verified all 256 entries match reference.
 - **V2: bit_rev7 defined but never used** (zeta_table now uses it internally, so this is RESOLVED — it IS used).
 - **V3: sample_eta dead** (line 266) — not used anywhere. Actual sampling uses polyvecl_uniform_eta / polyveck_uniform_eta.
@@ -82,7 +82,7 @@ Full ML-DSA-87. 11 Dilithium tests + 10 Kyber + 6 AEAD = 27 in verrev-crypto.
 - **V7: zeta128_mont_via_r_sq, zeta128_mont_via_mont unused** in test (lines 1635-1636).
 - **V8: w1_copy unused mut** in test (line 1310).
 
-#### verrev-crypto/src/aead.rs (547 lines) — ❌ 6 violations
+#### aether-crypto/src/aead.rs (547 lines) — ❌ 6 violations
 XChaCha20-Poly1305 + AES-256-GCM. 6 tests pass.
 - **V1: Poly1305 carry propagation incomplete** — `h[0] += c*5` may overflow without propagating to h[1]. After the 4 multiply-adds, a full carry chain across all 5 limbs is needed.
 - **V2: Tag comparison uses `diff |= ...` loop** instead of `util::ct_eq`. Functionally correct but doesn't use project convention.
@@ -91,10 +91,10 @@ XChaCha20-Poly1305 + AES-256-GCM. 6 tests pass.
 - **V5: aes_sbox() recomputed per key expansion** — the S-box is identical for all keys. Compute once at module init or lazily.
 - **V6: GHASH bit-by-bit multiply** — correct but slow. 4-bit window table would give 16× speedup.
 
-#### verrev-identity/src/lib.rs (54 lines) — ✅ Perfect
+#### aether-identity/src/lib.rs (54 lines) — ✅ Perfect
 Identity = SHA3-256(pk). IdentityBundle with generate/sign/verify. Clean.
 
-#### verrev-capability/src/lib.rs (69 lines) — ⚠️ 1 violation
+#### aether-capability/src/lib.rs (69 lines) — ⚠️ 1 violation
 Capability tokens with check_access, delegate, revoke.
 - **V1: Custom(c) right bit calculation** — `1 << (4 + c.min(60))`. If c = 60, shift = 64 on u64. In Rust, shl by >= bit_width is a panic in debug, compiler-defined in release. Fix: `1u64.checked_shl(4 + c.min(59)).unwrap_or(0)`.
 
@@ -102,11 +102,11 @@ Capability tokens with check_access, delegate, revoke.
 
 ### Layer 2 — Storage
 
-#### verrev-store/src/lib.rs (51 lines) — ⚠️ Partial
+#### aether-store/src/lib.rs (51 lines) — ⚠️ Partial
 ContentStore with BTreeMap. put computes hash correctly, get returns None (stub).
 - No persistence. Acceptable for Phase 0 architecture.
 
-#### verrev-fs/src/lib.rs (45 lines) — ⚠️ 1 violation
+#### aether-fs/src/lib.rs (45 lines) — ⚠️ 1 violation
 Directory CRDT map with lookup/add_entry.
 - **V1: add_entry doesn't check for duplicates** — can have multiple entries with same name.
 - No test module.
@@ -115,20 +115,20 @@ Directory CRDT map with lookup/add_entry.
 
 ### Layer 3 — Transport
 
-#### verrev-transport/src/lib.rs (68 lines) — ❌ Shell
+#### aether-transport/src/lib.rs (68 lines) — ❌ Shell
 Connection, PeerAddr, StreamState types defined. All values initialized with defaults, no real I/O.
 
-#### verrev-transport/src/handshake.rs (38 lines) — ❌ Stub
+#### aether-transport/src/handshake.rs (38 lines) — ❌ Stub
 next_message returns None, receive_message ok, session_key returns [0; 32].
 
-#### verrev-transport/src/stream.rs (28 lines) — ❌ Stub
+#### aether-transport/src/stream.rs (28 lines) — ❌ Stub
 stream uses *mut Connection (raw pointer, unsafe to dereference). send/recv/close all return dummy values.
 
 ---
 
 ### Layer 3 — Relay
 
-#### verrev-relay/src/lib.rs (40 lines) — ⚠️ 2 violations
+#### aether-relay/src/lib.rs (40 lines) — ⚠️ 2 violations
 StoreAndForward with Vec backing. store works, retrieve finds by identity.
 - **V1: No duplicate checking** — same message can be stored twice.
 - **V2: Expiry never checked** — messages with expired TTL are never pruned.
@@ -137,85 +137,85 @@ StoreAndForward with Vec backing. store works, retrieve finds by identity.
 
 ### Layer 4 — P2P
 
-#### verrev-p2p/src/lib.rs (59 lines) — ❌ Stub
+#### aether-p2p/src/lib.rs (59 lines) — ❌ Stub
 P2PNode with routing table. bootstrap/find_peer/connect all return stubs (connect returns Err).
 
-#### verrev-p2p/src/dht.rs (98 lines) — ⚠️ 3 violations
+#### aether-p2p/src/dht.rs (98 lines) — ⚠️ 3 violations
 RoutingTable (256 buckets), KBucket with insert/find_closest. xor_distance tested and correct.
 - **V1: find_closest returns empty Vec** — complete no-op.
 - **V2: KBucket::insert silently drops when full** — K=20 limit, new peers dropped without pinging oldest.
 - **V3: No bucket splitting** — required for proper Kademlia.
 
-#### verrev-p2p/src/discovery.rs (24 lines) — ❌ Stub
+#### aether-p2p/src/discovery.rs (24 lines) — ❌ Stub
 All methods return Ok/no-ops.
 
-#### verrev-p2p/src/nat.rs (19 lines) — ❌ Stub
+#### aether-p2p/src/nat.rs (19 lines) — ❌ Stub
 detect returns None, punch_hole returns false.
 
 ---
 
 ### Layer 4 — Mesh
 
-#### verrev-mesh/src/lib.rs (45 lines) — ❌ Stub
+#### aether-mesh/src/lib.rs (45 lines) — ❌ Stub
 MeshNode types, route_message returns Err.
 
-#### verrev-mesh/src/routing.rs (33 lines) — ⚠️ Partial
+#### aether-mesh/src/routing.rs (33 lines) — ⚠️ Partial
 RoutingTable with add_route/next_hop working. No route discovery.
 
-#### verrev-mesh/src/onion.rs (11 lines) — ❌ Stub
+#### aether-mesh/src/onion.rs (11 lines) — ❌ Stub
 Type definitions only. No encryption/decryption logic.
 
-#### verrev-mesh/src/circuit.rs (9 lines) — ❌ Stub
+#### aether-mesh/src/circuit.rs (9 lines) — ❌ Stub
 Just a struct definition.
 
 ---
 
 ### Layer 4 — Name
 
-#### verrev-name/src/lib.rs (44 lines) — ❌ Stub
+#### aether-name/src/lib.rs (44 lines) — ❌ Stub
 NameRecord struct, NameResolver with resolve/register returning errors.
 
 ---
 
 ### Layer 5 — Sync
 
-#### verrev-sync/src/lib.rs (27 lines) — ✅ Perfect
+#### aether-sync/src/lib.rs (27 lines) — ✅ Perfect
 SyncState type definition.
 
-#### verrev-sync/src/crdt.rs (92 lines) — ⚠️ 1 violation
+#### aether-sync/src/crdt.rs (92 lines) — ⚠️ 1 violation
 TextCrdt with OpId/CrdtValue/TextCursor. get_hash works over empty state.
 - **V1: insert/delete are no-ops** — accept parameters, return Ok(()), do nothing.
 
-#### verrev-sync/src/merkle.rs (28 lines) — ❌ 3 violations
+#### aether-sync/src/merkle.rs (28 lines) — ❌ 3 violations
 MerkleTree with fixed-size array.
 - **V1: Fixed [Option<[u8; 32]>; 256] limits to 256 leaves.**
 - **V2: root_hash returns all zeros** — no actual tree computation.
 - **V3: diff returns empty Vec** — no diff logic.
 
-#### verrev-sync/src/protocol.rs (40 lines) — ❌ Stub
+#### aether-sync/src/protocol.rs (40 lines) — ❌ Stub
 SyncMessage enum, SyncSession::reconcile returns Ok(None).
 
 ---
 
 ### Layer 5 — Distributed Store
 
-#### verrev-diststore/src/lib.rs (43 lines) — ❌ Stub
+#### aether-diststore/src/lib.rs (43 lines) — ❌ Stub
 DistributedStore with put/get/repair all returning errors.
 
-#### verrev-diststore/src/erasure.rs (10 lines) — ❌ Stub
+#### aether-diststore/src/erasure.rs (10 lines) — ❌ Stub
 encode/decode return errors.
 
-#### verrev-diststore/src/repair.rs (11 lines) — ❌ Stub
+#### aether-diststore/src/repair.rs (11 lines) — ❌ Stub
 needs_repair returns false, find_replacements returns error.
 
-#### verrev-diststore/src/policy.rs (19 lines) — ✅ Working
+#### aether-diststore/src/policy.rs (19 lines) — ✅ Working
 StoragePolicy with Default impl. Correct.
 
 ---
 
 ### Layer 6 — Runtime
 
-#### verrev-runtime/src/lib.rs (52 lines) — ❌ 2 violations
+#### aether-runtime/src/lib.rs (52 lines) — ❌ 2 violations
 WasmModule with compile/instantiate, Instance::call.
 - **V1: Unsound `&'static mut [u8]`** — memory field is globally mutable, unsound in safe Rust if multiple instances reference it.
 - **V2: compile returns Ok without parsing WASM** — vacuous success.
@@ -224,16 +224,16 @@ WasmModule with compile/instantiate, Instance::call.
 
 ### Layer 6 — Compute
 
-#### verrev-compute/src/lib.rs (57 lines) — ❌ Stub
+#### aether-compute/src/lib.rs (57 lines) — ❌ Stub
 Job/ComputeNode types. execute_job/submit_job return errors.
 
-#### verrev-compute/src/scheduler.rs (6 lines) — ❌ Stub
+#### aether-compute/src/scheduler.rs (6 lines) — ❌ Stub
 find_workers returns error.
 
-#### verrev-compute/src/verification.rs (9 lines) — ⚠️ Partial
+#### aether-compute/src/verification.rs (9 lines) — ⚠️ Partial
 VerificationResult works, verify_result returns default.
 
-#### verrev-compute/src/credit.rs (37 lines) — ⚠️ 1 violation
+#### aether-compute/src/credit.rs (37 lines) — ⚠️ 1 violation
 CreditCapability, CreditLedger with is_spent/mark_spent using Vec<[u8; 32]>.
 - **V1: O(n) spent-set search** — should use BTreeSet or HashSet. Currently linear scan over Vec.
 
@@ -241,46 +241,46 @@ CreditCapability, CreditLedger with is_spent/mark_spent using Vec<[u8; 32]>.
 
 ### Layer 6 — Database
 
-#### verrev-db/src/lib.rs (39 lines) — ⚠️ Working
+#### aether-db/src/lib.rs (39 lines) — ⚠️ Working
 Database with BTreeMap<String, Vec<u8>>. create_collection works.
 
-#### verrev-db/src/kv.rs (26 lines) — ✅ Working
+#### aether-db/src/kv.rs (26 lines) — ✅ Working
 KvStore with BTreeMap<Vec<u8>, Vec<u8>>. get/set/delete all work.
 
-#### verrev-db/src/queue.rs (21 lines) — ✅ Working
+#### aether-db/src/queue.rs (21 lines) — ✅ Working
 MessageQueue with VecDeque<Vec<u8>>. push/pop work.
 
-#### verrev-db/src/doc.rs (31 lines) — ✅ Working
+#### aether-db/src/doc.rs (31 lines) — ✅ Working
 DocumentStore with nested BTreeMap. insert/find work.
 
 ---
 
 ### Layer 7 — UI
 
-#### verrev-ui/src/lib.rs (30 lines) — ✅ Perfect
+#### aether-ui/src/lib.rs (30 lines) — ✅ Perfect
 Point, Size, Rect types; Color alias. Clean.
 
-#### verrev-ui/src/compositor.rs (37 lines) — ❌ Stub
+#### aether-ui/src/compositor.rs (37 lines) — ❌ Stub
 Compositor initialize returns false, present does nothing.
 
-#### verrev-ui/src/widgets.rs (38 lines) — ✅ Working
+#### aether-ui/src/widgets.rs (38 lines) — ✅ Working
 Button, TextInput, ScrollView with constructors. Correct type definitions.
 
-#### verrev-ui/src/text.rs (29 lines) — ❌ Stub
+#### aether-ui/src/text.rs (29 lines) — ❌ Stub
 Font measure returns (0,0). GlyphPlacement/TextLayout types defined.
 
 ---
 
 ### Network Simulation
 
-#### verrev-net/src/lib.rs (12 lines) — ✅ Perfect
+#### aether-net/src/lib.rs (12 lines) — ✅ Perfect
 Constants defined.
 
-#### verrev-net/src/simulation.rs (59 lines) — ⚠️ 1 violation
+#### aether-net/src/simulation.rs (59 lines) — ⚠️ 1 violation
 NetworkSimulation with send/latency/stats working.
 - **V1: Loss model is approximate** — uses `(packets_sent as f32 * loss_rate) as u64 > packets_lost`. Not a statistically sound Bernoulli trial.
 
-#### verrev-net/src/chaos.rs (19 lines) — ✅ Working
+#### aether-net/src/chaos.rs (19 lines) — ✅ Working
 ChaosConfig with Default impl. Clean.
 
 ---
@@ -310,7 +310,7 @@ All 9 app crates (compute-node, fileshare, host, media, messenger, search, shell
 | dilithium.rs: `a1_lo`, `a1_mid`, `a1_hi` unused in test | Prefixed with `_` | 2025-01-06 |
 | dilithium.rs: `zeta128_mont_via_r_sq`, `zeta128_mont_via_mont` unused in test | Removed | 2025-01-06 |
 | dilithium.rs: `w1_copy` unused mut in test | Removed `mut` | 2025-01-06 |
-| **Phase 3 — verrev-syscall (5 items)** | | 2025-01-06 |
+| **Phase 3 — aether-syscall (5 items)** | | 2025-01-06 |
 | `#![allow(dead_code)]` in linux.rs | Replaced with `#[allow(dead_code)]` on individual functions | 2025-01-06 |
 | Missing `read()`, `write()`, `open()` wrappers | Implemented with syscall3 wrappers | 2025-01-06 |
 | Missing `// Safety:` on raw pointer params | Added to sendto, recvfrom, mmap, munmap | 2025-01-06 |
@@ -346,13 +346,13 @@ All 9 app crates (compute-node, fileshare, host, media, messenger, search, shell
 
 ```sh
 cargo build                            # Full workspace (0 errors)
-cargo build -p verrev-crypto           # Single crate
+cargo build -p aether-crypto           # Single crate
 cargo test -- --test-threads=1         # 31 tests pass (27 crypto + 2 hash + 2 p2p)
-cargo test -p verrev-crypto -- --test-threads=1
-cargo test -p verrev-hash
+cargo test -p aether-crypto -- --test-threads=1
+cargo test -p aether-hash
 ```
 
-31 tests passing: 27 verrev-crypto (6 aead + 11 dilithium + 10 kyber) + 2 verrev-hash + 2 verrev-p2p.
+31 tests passing: 27 aether-crypto (6 aead + 11 dilithium + 10 kyber) + 2 aether-hash + 2 aether-p2p.
 
 Workspace members: 28 crates (19 libs + 9 apps in `apps/`).
 Edition 2024, `#![no_std]` + `extern crate alloc`.
@@ -363,7 +363,7 @@ This plan addresses every violation identified in the audit, grouped by area. Ea
 
 ---
 
-### Phase 1: AEAD Corrections (libs/verrev-crypto/src/aead.rs)
+### Phase 1: AEAD Corrections (libs/aether-crypto/src/aead.rs)
 
 **1.1 Poly1305 Full Carry Chain**
 
@@ -548,7 +548,7 @@ Remove these items (they cause compiler warnings and violate Rule 3 — no produ
 
 ---
 
-### Phase 3: verrev-syscall Cleanup (libs/verrev-syscall/src/linux.rs)
+### Phase 3: aether-syscall Cleanup (libs/aether-syscall/src/linux.rs)
 
 **3.1 Remove `#![allow(dead_code)]`**
 
@@ -596,13 +596,13 @@ match ret {
 
 ### Phase 4: Soundness Fixes
 
-**4.1 verrev-runtime — Unsound `&'static mut`**
+**4.1 aether-runtime — Unsound `&'static mut`**
 
 The `memory: Option<&'static mut [u8]>` field in `Instance` is unsound if two instances reference the same memory. Fix: since the runtime is a stub with no real WASM execution, change to `Option<&'static [u8]>` (shared reference). If the memory is never mutated after creation, this is safe. For the stub case where memory is always `None`, this is trivially safe.
 
 If mutation is needed later, change to `Option<*mut [u8]>` with explicit unsafe on dereference.
 
-**4.2 verrev-capability — Shift Overflow**
+**4.2 aether-capability — Shift Overflow**
 
 Change `1 << (4 + c.min(60))` to `1u64.checked_shl(4 + c.min(59)).unwrap_or(0)`. This ensures shifting by 64 produces 0 (no rights) instead of a panic.
 
@@ -610,7 +610,7 @@ Change `1 << (4 + c.min(60))` to `1u64.checked_shl(4 + c.min(59)).unwrap_or(0)`.
 
 ### Phase 5: Minor Violations
 
-**5.1 verrev-fs — Duplicate Entry Check**
+**5.1 aether-fs — Duplicate Entry Check**
 
 In `add_entry`, before inserting:
 ```
@@ -620,7 +620,7 @@ if self.entries.iter().any(|(n, _)| n == name) {
 ```
 Or return a dedicated error type. The `Directory` should maintain the CRDT invariant that each name maps to exactly one entry.
 
-**5.2 verrev-net — Bernoulli Loss Model**
+**5.2 aether-net — Bernoulli Loss Model**
 
 Replace the current loss tracking with a proper Bernoulli trial using a simple deterministic PRNG (e.g., xorshift seeded by packet counter):
 
@@ -636,9 +636,9 @@ Then increment `packets_lost` when the trial returns true, instead of comparing 
 
 ---
 
-### Phase 6: Stub Implementations (verrev-p2p, verrev-sync)
+### Phase 6: Stub Implementations (aether-p2p, aether-sync)
 
-**6.1 verrev-p2p::dht — `find_closest` Implementation**
+**6.1 aether-p2p::dht — `find_closest` Implementation**
 
 The Kademlia `find_closest` algorithm: given a target 256-bit key, return the K closest nodes from the routing table by XOR distance:
 
@@ -671,7 +671,7 @@ pub fn find_closest(&self, target: &[u8; 32], k: usize) -> Vec<NodeInfo> {
 
 Where `big_endian_u32` converts XOR distance from `[u8; 32]` to a comparable u32 by taking the first 4 bytes.
 
-**6.2 verrev-p2p::dht — Bucket Splitting**
+**6.2 aether-p2p::dht — Bucket Splitting**
 
 When a bucket is full and our own node ID falls within its range, split it. This requires the routing table to track which bit depth each bucket covers. Implementation:
 
@@ -694,11 +694,11 @@ fn split_bucket(&mut self, idx: usize) {
 }
 ```
 
-**6.3 verrev-p2p::dht — KBucket Insert Ping**
+**6.3 aether-p2p::dht — KBucket Insert Ping**
 
 When the bucket has 20 nodes, send a ping to the least-recently-seen node. For Phase 0 without real network, simply drop the incoming node (with a counter or log). The function should return `Ok(false)` to indicate the node was not added, or call an eviction callback.
 
-**6.4 verrev-sync::merkle — Merkle Tree Root Hash**
+**6.4 aether-sync::merkle — Merkle Tree Root Hash**
 
 Implement the tree properly:
 
@@ -733,7 +733,7 @@ pub fn root_hash(&self) -> [u8; 32] {
 }
 ```
 
-**6.5 verrev-sync::merkle — Diff Logic**
+**6.5 aether-sync::merkle — Diff Logic**
 
 Compare two Merkle trees by their root hashes. If roots differ, descend into children (requires storing internal node hashes). For simplicity in Phase 0: compare all leaf hashes and return indices of differing leaves:
 
@@ -760,9 +760,9 @@ After each phase:
 ### Build Order (Dependency-Safe)
 
 ```
-Phase 1 (aead.rs) → build + test verrev-crypto
-Phase 2 (kyber.rs, dilithium.rs) → build + test verrev-crypto
-Phase 3 (linux.rs) → build + test verrev-syscall
+Phase 1 (aead.rs) → build + test aether-crypto
+Phase 2 (kyber.rs, dilithium.rs) → build + test aether-crypto
+Phase 3 (linux.rs) → build + test aether-syscall
 Phase 4 (runtime, capability) → build + test those crates
 Phase 5 (fs, net) → build + test those crates
 Phase 6 (p2p, sync) → build + test those crates
@@ -781,32 +781,32 @@ Each phase must compile clean with 0 warnings before proceeding to the next.
 | P2 | kyber.rs | Dead code removal | ✅ Phase 2 |
 | P2 | dilithium.rs | Dead code + test warnings | ✅ Phase 2 |
 | P2 | linux.rs | dead_code attr + read/write/open stubs | ✅ Phase 3 |
-| P2 | verrev-runtime | Unsound &'static mut | ✅ Phase 4 |
-| P3 | verrev-capability | Shift overflow | ✅ Phase 4 |
-| P3 | verrev-fs | Duplicate entries | ✅ Phase 5 |
-| P3 | verrev-net | Loss model | ✅ Phase 5 |
-| P3 | verrev-p2p | find_closest + bucket splitting | ✅ Phase 6 |
-| P3 | verrev-sync | Merkle root_hash + diff | ✅ Phase 6 |
+| P2 | aether-runtime | Unsound &'static mut | ✅ Phase 4 |
+| P3 | aether-capability | Shift overflow | ✅ Phase 4 |
+| P3 | aether-fs | Duplicate entries | ✅ Phase 5 |
+| P3 | aether-net | Loss model | ✅ Phase 5 |
+| P3 | aether-p2p | find_closest + bucket splitting | ✅ Phase 6 |
+| P3 | aether-sync | Merkle root_hash + diff | ✅ Phase 6 |
 
 ### Active Refinements (Rule 19 perfection, beyond original audit)
 
 | Priority | Crate | Violation | Est. Effort |
 |---|---|---|---|
 | R1 | aead.rs | Poly1305Ctx incremental struct (replace monolithic poly1305_mac), ghash_update, zero-stack-buffer encrypt/decrypt | 4h |
-| R1 | verrev-sync | Merkle: dynamic Vec leaves, cached internal tree, incremental insertion, O(log n) diff | 3h |
-| R1 | verrev-p2p | DHT: proper LRU eviction, remove split_bucket, formal Kademlia bucket management | 4h |
-| R2 | verrev-syscall | now_nanos: return Result<u64> instead of fallback-to-0 | 1h |
-| R2 | verrev-capability | check_access: constant-time rights mask selection (no branching on secret) | 1h |
+| R1 | aether-sync | Merkle: dynamic Vec leaves, cached internal tree, incremental insertion, O(log n) diff | 3h |
+| R1 | aether-p2p | DHT: proper LRU eviction, remove split_bucket, formal Kademlia bucket management | 4h |
+| R2 | aether-syscall | now_nanos: return Result<u64> instead of fallback-to-0 | 1h |
+| R2 | aether-capability | check_access: constant-time rights mask selection (no branching on secret) | 1h |
 
 ## Active Work
 
 | Task | Crate | Status | Details |
 |---|---|---|---|
-| AEAD refinement | verrev-crypto | ✅ Complete | Poly1305Ctx + GhashCtx incremental structs, XChaCha20Poly1305 and Aes256Gcm rewritten to use them — zero buffer allocations |
-| Merkle tree rewrite | verrev-sync | ⚪ Pending | Dynamic Vec leaves, cached internal tree, incremental update, O(log n) diff |
-| DHT refinement | verrev-p2p | ⚪ Pending | LRU eviction policy, remove split_bucket, formal Kademlia bucket management |
-| now_nanos fix | verrev-syscall | ⚪ Pending | Return Result<u64> instead of fallback-to-0 |
-| check_access fix | verrev-capability | ⚪ Pending | Constant-time rights mask (no branching on secret) |
+| AEAD refinement | aether-crypto | ✅ Complete | Poly1305Ctx + GhashCtx incremental structs, XChaCha20Poly1305 and Aes256Gcm rewritten to use them — zero buffer allocations |
+| Merkle tree rewrite | aether-sync | ⚪ Pending | Dynamic Vec leaves, cached internal tree, incremental update, O(log n) diff |
+| DHT refinement | aether-p2p | ⚪ Pending | LRU eviction policy, remove split_bucket, formal Kademlia bucket management |
+| now_nanos fix | aether-syscall | ⚪ Pending | Return Result<u64> instead of fallback-to-0 |
+| check_access fix | aether-capability | ⚪ Pending | Constant-time rights mask (no branching on secret) |
 
 ## Coding Conventions
 
