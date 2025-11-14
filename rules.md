@@ -1,4 +1,4 @@
-# Verrev Engineering Rules
+# Aether Engineering Rules
 
 ## 1. No Compromises
 Every line is final architecture. There is no "works for now," no "we'll fix it later," no "good enough for phase 0." If it's not production-ready, it doesn't get written.
@@ -7,27 +7,27 @@ Every line is final architecture. There is no "works for now," no "we'll fix it 
 Add to what exists. Never change existing code once written. Every addition is final — the same syscall interface designed today is what the microkernel exposes in Phase 4. The same capability model designed today is what the kernel enforces. No rewrites. No refactors.
 
 ## 3. Production-Ready by Default
-Every function, every module, every crate is production-quality before it is committed. Memory-safe. Constant-time where applicable. Panic-free in production paths. Formatted to Verrev coding standards.
+Every function, every module, every crate is production-quality before it is committed. Memory-safe. Constant-time where applicable. Panic-free in production paths. Formatted to Aether coding standards.
 
 ## 4. Zero External Dependencies
 No libc. No OpenSSL. No wasmtime. No Tokio. No Linux kernel interfaces beyond raw syscalls. Every line is owned code. Rust compiler + LLVM are the only external dependencies.
 
 ## 5. `#![no_std]` from Day One
-Every library compiles without the Rust standard library. On Linux (Phase 0), a thin syscall shim in `verrev-syscall` bridges to the kernel. That shim is replaced by direct kernel syscalls in Phase 4 — the interface does not change.
+Every library compiles without the Rust standard library. On Linux (Phase 0), a thin syscall shim in `aether-syscall` bridges to the kernel. That shim is replaced by direct kernel syscalls in Phase 4 — the interface does not change.
 
 ## 6. Architecture-First, Prototype-Never
 Design for the final architecture on day one. The dependency chain is fixed:
 ```
-verrev-syscall  verrev-hash
-  └── verrev-crypto
-       └── verrev-identity
-            └── verrev-capability
-                 ├── verrev-store → verrev-fs
-                 └── verrev-transport → verrev-p2p → verrev-relay → verrev-mesh
-                      ├── verrev-name
-                      ├── verrev-sync → verrev-diststore
-                      └── verrev-runtime → verrev-compute → verrev-db
-                           └── verrev-ui → apps
+aether-syscall  aether-hash
+  └── aether-crypto
+       └── aether-identity
+            └── aether-capability
+                 ├── aether-store → aether-fs
+                 └── aether-transport → aether-p2p → aether-relay → aether-mesh
+                      ├── aether-name
+                      ├── aether-sync → aether-diststore
+                      └── aether-runtime → aether-compute → aether-db
+                           └── aether-ui → apps
 ```
 Each layer depends only on layers below it. No circular dependencies. No layer skips.
 
@@ -38,10 +38,10 @@ There is no "classic mode." Kyber-1024 (ML-KEM-1024) for KEM. Dilithium-5 (ML-DS
 Every operation — memory access, network bind, storage read/write, identity operation, compute execution, UI event — is gated by a capability token. No ambient authority. Capabilities support delegation, attenuation, and revocation.
 
 ## 9. Identity is the Root
-Every peer, every service, every capability is bound to a Verrev identity: SHA3-256(Dilithium-5 public key). There is no notion of "anonymous" or "unauthenticated" in the protocol.
+Every peer, every service, every capability is bound to a Aether identity: SHA3-256(Dilithium-5 public key). There is no notion of "anonymous" or "unauthenticated" in the protocol.
 
 ## 10. Content-Addressing for Everything
-Files, messages, app bundles, state, credentials — all addressed by SHA3-256 hash. No sequential IDs, no paths, no locations. SHA-3 is provided by `verrev-hash`, the single hash primitive used by every layer.
+Files, messages, app bundles, state, credentials — all addressed by SHA3-256 hash. No sequential IDs, no paths, no locations. SHA-3 is provided by `aether-hash`, the single hash primitive used by every layer.
 
 ## 11. CRDTs Everywhere
 State is always mergeable. No locks. No conflicts. No central authority. Every data structure converges without coordination.
