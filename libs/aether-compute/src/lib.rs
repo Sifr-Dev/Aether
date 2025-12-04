@@ -2,10 +2,10 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_capability::Capability;
 use aether_identity::Identity;
 use aether_runtime::WasmModule;
+use alloc::vec::Vec;
 
 pub mod scheduler;
 pub mod verification;

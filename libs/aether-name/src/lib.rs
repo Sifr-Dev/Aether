@@ -2,8 +2,8 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_identity::Identity;
+use alloc::vec::Vec;
 
 pub const MAX_NAME_LENGTH: usize = 255;
 

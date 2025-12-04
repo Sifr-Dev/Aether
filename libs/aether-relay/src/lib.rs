@@ -2,8 +2,8 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_identity::Identity;
+use alloc::vec::Vec;
 
 pub struct RelaySession {
     session_id: [u8; 32],

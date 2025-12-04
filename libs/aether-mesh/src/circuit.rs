@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use aether_identity::Identity;
+use alloc::vec::Vec;
 
 pub struct Circuit {
     pub circuit_id: [u8; 32],

@@ -1,7 +1,7 @@
+use aether_hash::sha3;
 use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
-use aether_hash::sha3;
 
 pub struct DocumentStore {
     collections: BTreeMap<String, BTreeMap<[u8; 32], Vec<u8>>>,
