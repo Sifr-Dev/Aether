@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use aether_identity::Identity;
+use alloc::vec::Vec;
 
 pub struct RoutingTable {
     entries: Vec<RouteEntry>,

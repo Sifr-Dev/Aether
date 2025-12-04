@@ -2,9 +2,9 @@
 
 extern crate alloc;
 
+use aether_hash::sha3;
 use alloc::collections::BTreeMap;
 use alloc::vec::Vec;
-use aether_hash::sha3;
 
 pub const BLOCK_SIZE: usize = 4096;
 pub const HASH_SIZE: usize = 32;

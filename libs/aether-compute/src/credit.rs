@@ -1,5 +1,5 @@
-use alloc::collections::BTreeSet;
 use aether_identity::Identity;
+use alloc::collections::BTreeSet;
 
 pub struct CreditCapability {
     pub issuer: Identity,
