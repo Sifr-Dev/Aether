@@ -1,3 +1,9 @@
+<p align="center">
+  <img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
+</p>
+
+**English** | [العربية](README.ar.md)
+
 # Aether
 
 A from-scratch post-quantum peer-to-peer operating system in `no_std` Rust — an early prototype.
