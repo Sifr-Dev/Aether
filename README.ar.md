@@ -113,10 +113,11 @@ let capability = Capability::new(reader, CapabilityType::Read, b"vault:notes", o
 assert!(capability.check_access(CapabilityType::Read));
 assert!(!capability.check_access(CapabilityType::Write));
 
-// التفويض يقتصر على تقاطع الحقوق ولا يمكن أن يمنح حقًا جديدًا.
 let read_only = capability.delegate(delegate, 1 << 0);
 assert!(read_only.is_some());
 ```
+
+التفويض يقتصر على تقاطع الحقوق، ولا يمكن أن يمنح حقًا جديدًا.
 
 مثال: تخزين كتلة والتحقق من سلامتها.
 
