@@ -1,3 +1,5 @@
+<div dir="rtl" align="right">
+
 <p align="center">
   <img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
 </p>
@@ -296,3 +298,5 @@ MIT — راجع `LICENSE`.
 ---
 
 المؤلف: Mohamed Salahi
+
+</div>
