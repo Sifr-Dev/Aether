@@ -134,7 +134,7 @@ assert_eq!(bytes, b"content addressed");
 
 ## البنية والتنفيذ
 
-```
+```text
 libs/aether-syscall   غلاف استدعاءات Linux الخام (getrandom، sockets، mmap)
 libs/aether-hash      SHA-3 / SHAKE
 libs/aether-crypto    ML-KEM-1024، ML-DSA-87، XChaCha20-Poly1305، AES-256-GCM
