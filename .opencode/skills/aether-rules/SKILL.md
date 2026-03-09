@@ -64,6 +64,6 @@ Every crypto primitive has Known-Answer Tests (KATs) against NIST vectors. Every
 Any code that violates these rules must be rewritten before the next commit. There is no backlog of "tech debt" — tech debt is not permitted to exist.
 
 ## Reference
-- Full rules document: `/home/mohamed/programming/aether/rules.md`
-- Technical plan: `/home/mohamed/programming/aether/PLAN.md`
-- Project root: `/home/mohamed/programming/aether/`
+- Full rules document: `rules.md` (repository root)
+- Technical plan: `PLAN.md` (repository root)
+- Project root: the repository checkout
