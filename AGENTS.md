@@ -347,12 +347,12 @@ All 9 app crates (compute-node, fileshare, host, media, messenger, search, shell
 ```sh
 cargo build                            # Full workspace (0 errors)
 cargo build -p aether-crypto           # Single crate
-cargo test -- --test-threads=1         # 31 tests pass (27 crypto + 2 hash + 2 p2p)
+cargo test -- --test-threads=1         # 64 tests pass across the workspace
 cargo test -p aether-crypto -- --test-threads=1
 cargo test -p aether-hash
 ```
 
-31 tests passing: 27 aether-crypto (6 aead + 11 dilithium + 10 kyber) + 2 aether-hash + 2 aether-p2p.
+64 tests passing across the workspace, including 27 aether-crypto (6 aead + 11 dilithium + 10 kyber), 2 aether-hash and 2 aether-p2p.
 
 Workspace members: 28 crates (19 libs + 9 apps in `apps/`).
 Edition 2024, `#![no_std]` + `extern crate alloc`.
