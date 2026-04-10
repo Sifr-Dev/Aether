@@ -1,12 +1,10 @@
-<p align="center">
-  <img src="assets/negative-mark.svg" alt="Negative" width="64" height="64">
-</p>
-
 **English** | [العربية](README.ar.md)
 
 # Aether
 
-A from-scratch post-quantum peer-to-peer operating system in `no_std` Rust — an early prototype.
+An early prototype of a peer-to-peer operating system in `no_std` Rust, with its
+own post-quantum cryptography, capability security, content-addressed storage,
+CRDTs and a UDP transport. No external crates.
 
 <p>
   <a href="https://github.com/Sifr-Dev/Aether/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Sifr-Dev/Aether/actions/workflows/ci.yml/badge.svg"></a>
@@ -15,8 +13,18 @@ A from-scratch post-quantum peer-to-peer operating system in `no_std` Rust — a
   <img alt="License: MIT" src="https://img.shields.io/badge/LICENSE-MIT-2ea043">
 </p>
 
-> Every crate, the product and the repository share one name: Aether
-> (`aether-*` crates, `https://github.com/Sifr-Dev/Aether`).
+## Read this before anything else
+
+- **Do not use it for security.** ML-DSA signing and verification do not yet
+  conform to FIPS 204: internal round-trips pass, but the official test vectors
+  fail and official signatures do not verify.
+- **There is no real mesh yet.** Network DHT lookup, route discovery, NAT
+  traversal, multi-hop circuits and onion route keys are stubs.
+- **It is tested on loopback only.** The handshake runs over local UDP; there is
+  no internet or lossy-network testing.
+
+Every crate, the product and the repository share one name: Aether
+(`aether-*` crates, `https://github.com/Sifr-Dev/Aether`).
 
 ## What it is
 
@@ -72,6 +80,9 @@ storage, WASM execution, the UI and all applications are incomplete or stubs.
 - **Deterministic build** — release profile uses fat LTO, one codegen unit and
   `panic = "abort"`; all crypto tables are generated from formulas.
 
+The crate map and the design decisions are in
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
 ## Quick start
 
 ```sh
@@ -93,63 +104,17 @@ cargo test -p aether-crypto --locked --features test-vectors -- --test-threads=1
 
 ## Verification
 
-Run on this host (Ryzen 7 7435HS, Linux, Rust 1.100.0):
-
 ```sh
 cargo build --workspace --locked
 cargo test --workspace --locked -- --test-threads=1
 cargo test -p aether-crypto --locked --features test-vectors -- --test-threads=1
 ```
 
-Observed:
-
-- `cargo build --workspace --locked` exits 0 (4 manifest warnings about unused
-  workspace dependencies; no errors).
-- `cargo test --workspace --locked` → **64 passed, 0 failed, 0 ignored**:
-  crypto 27, sync 10, p2p 6, hash 5, store 5, capability 4, runtime 4,
-  diststore 1, mesh 1, transport 1.
-- `cargo test -p aether-crypto --features test-vectors` → 27 unit + 2 ML-DSA
-  checks (1 official key-generation vector and 1 internal round-trip) + 4
-  ML-KEM vectors passed, **3 ML-DSA sign/verify checks ignored** for the
-  recorded non-conformance.
-
-No benchmark suite exists, so no performance claims are made.
-
-## Architecture
-
-```
-libs/aether-syscall   raw Linux syscall shim (getrandom, sockets, mmap)
-libs/aether-hash      SHA-3 / SHAKE
-libs/aether-crypto    ML-KEM-1024, ML-DSA-87, XChaCha20-Poly1305, AES-256-GCM
-libs/aether-identity  identity and signing
-libs/aether-capability rights, delegation, revocation
-libs/aether-store     content-addressed block store
-libs/aether-fs        directory map
-libs/aether-transport UDP endpoint, handshake, packets, encrypted channel
-libs/aether-relay     store-and-forward relay
-libs/aether-p2p       DHT routing table and node
-libs/aether-mesh      onion packets, routing table, circuit types
-libs/aether-name      in-memory name records
-libs/aether-sync      text CRDT, Merkle tree, sync protocol
-libs/aether-diststore erasure coding and distributed-store interface
-libs/aether-runtime   WASM module parsing (execution unsupported)
-libs/aether-compute   jobs, credit ledger, scheduler interface
-libs/aether-db        KV, queue and document stores
-libs/aether-ui        scene/widget types and compositor interface
-libs/aether-net       network simulation for tests
-apps/                 nine application crates, currently stubs
-```
-
-The dependency chain is strictly bottom-up; no circular dependencies.
-
-## Design decisions
-
-- **Post-quantum only:** ML-KEM-1024 for KEM, ML-DSA-87 for signatures. No RSA,
-  ECDSA, X25519 or hybrid fallback.
-- **SHA-3 at layer 0:** content and identities are addressed by hash.
-- **No external crates:** everything is owned code, `no_std` + `alloc`.
-- **Constant-time comparisons:** security comparisons use `util::ct_eq`.
-- **Deterministic release builds:** fat LTO, one codegen unit, abort on panic.
+On my machine (Ryzen 7 7435HS, Linux, Rust 1.100.0) the workspace builds without
+errors and the test run reports 64 passed, 0 failed, 0 ignored. The conformance
+run keeps the 3 ML-DSA sign/verify checks ignored because the implementation does
+not yet match FIPS 204. The counts and the per-crate breakdown are in
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ## Limitations
 
@@ -159,10 +124,10 @@ The dependency chain is strictly bottom-up; no circular dependencies.
 - **No real mesh:** DHT lookup over the network, route discovery, NAT traversal,
   multi-hop circuits and onion route keys are stubs. `route_message` uses a
   single hop with a zero key.
-- **Transport is local-only in evidence:** the handshake test runs over loopback
-  UDP. No internet, NAT or lossy-network validation exists.
+- **Transport is tested on loopback only:** the handshake runs over local UDP.
+  No internet, NAT or lossy-network validation exists.
 - **No persistence:** the content store and database are in memory; the store's
-  `put`/`get` are verified but do not survive process exit.
+  `put`/`get` work in memory and do not survive process exit.
 - **Distributed storage is not implemented:** `put`, `get` and `repair` return
   explicit errors; only erasure encode/decode is real.
 - **No WASM execution:** the runtime parses a module header and returns
@@ -172,16 +137,12 @@ The dependency chain is strictly bottom-up; no circular dependencies.
 - **Relay:** store-and-forward works in memory; duplicate detection, TTL
   enforcement and persistence are absent.
 
-## Roadmap (NOT IMPLEMENTED)
+## What it does not do
 
-- FIPS 204 conformant ML-DSA-87 signing and verification, with the official
-  vectors enabled.
-- Network DHT RPCs, bucket refresh and peer discovery.
-- Mesh route discovery, circuit key exchange and multi-hop onion forwarding.
-- Persistent content storage and a working distributed store with repair.
-- A WASM runtime with real execution.
-- UI compositor and the application crates.
-- End-to-end encrypted messaging across the mesh.
+Aether does not run on real networks, does not persist its stores, does not
+execute WebAssembly, and does not implement a mesh, distributed placement, a UI
+or applications. Its ML-DSA signing and verification do not conform to FIPS 204.
+The limits above are the scope of the prototype.
 
 ## License
 
