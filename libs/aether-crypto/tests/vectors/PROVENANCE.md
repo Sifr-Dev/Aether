@@ -71,8 +71,7 @@ Because verification rejects every input today, negative ("must not verify")
 tests would pass for the wrong reason and are deliberately not included; adding
 them now would be vacuous evidence.
 
-Root causes identified while adding the fixtures, with independent derivations
-recorded in the review notes:
+Root causes identified while adding the fixtures:
 
 1. Key generation hashed a zero-padded 64-byte buffer instead of FIPS 204's
    32-byte `xi || k || l` input, and derived a 96-byte expansion instead of 128.
