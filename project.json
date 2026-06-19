@@ -2,7 +2,7 @@
   "name": "Aether",
   "displayName": "Aether",
   "repo": "Aether",
-  "description": "From-scratch post-quantum P2P operating system with capability security, CRDTs and a UDP transport",
+  "description": "Prototype of a post-quantum peer-to-peer system with capability rights, content addressing, CRDT-shaped state and a UDP transport",
   "summary": "no_std Rust prototype: ML-KEM-1024/ML-DSA-87, SHA-3, AEAD, capabilities, content-addressed store, DHT and UDP handshake; mesh, distributed storage and apps remain incomplete.",
   "stack": [
     "cargo"
