@@ -56,8 +56,8 @@ The remaining crates, including all nine applications, register no tests:
 `aether-name`, `aether-db`, `aether-compute`, `aether-ui`, `aether-net`.
 
 The transport test binds fixed ports 51000 and 51001 on `::1`, which is why the
-suite is run single-threaded. Several tests in `aether-p2p` and
-`aether-identity` generate ML-DSA keys, so the run takes a few seconds.
+suite is run single-threaded. Several tests in `aether-p2p` generate ML-DSA keys,
+which makes that crate the slowest part of the run.
 
 ### NIST conformance fixtures
 

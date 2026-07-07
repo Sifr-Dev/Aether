@@ -29,7 +29,7 @@ What runs today:
   tests.
 - In-memory content addressing that verifies both digest and declared length
   before returning a block.
-- A rights-mask capability model with delegation that cannot add rights.
+- A capability rights-mask type where delegation cannot add rights.
 - A Merkle tree with root hashes and leaf difference reporting.
 - Three-hop onion packet build and peel with caller-supplied keys.
 - A two-party ML-KEM and ML-DSA handshake over loopback UDP that reaches
