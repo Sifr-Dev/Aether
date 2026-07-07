@@ -77,9 +77,8 @@ handshake, but no review or test establishes that property.
 ### The transport is unauthenticated at the network layer
 
 The connection identifier is chosen by the initiator and is not covered by
-either signature. There is no address validation and no cookie exchange. An
-off-path attacker cannot complete the signature checks without a private key,
-but the endpoint has no defence against connection-id confusion or resource
+either signature. There is no address validation and no cookie exchange. The
+endpoint has no defence against connection-id confusion or resource
 exhaustion.
 
 ### No audit
