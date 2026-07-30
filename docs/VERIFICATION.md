@@ -21,14 +21,8 @@ cargo build --workspace --locked
 ```
 
 Exit status 0. All 28 workspace members compile. The build produces no
-compiler warnings under the pinned toolchain.
-
-Under stable 1.100.0 the same build emits two manifest warnings:
-
-```
-warning: unused dependency `aether-hash`    (apps/fileshare)
-warning: unused dependency `aether-identity` (apps/messenger)
-```
+compiler warnings under the pinned toolchain. The stable run below records the
+two manifest warnings it emits instead.
 
 ### Workspace tests
 
@@ -54,6 +48,20 @@ Exit status 0. **64 passed, 0 failed, 0 ignored.** The distribution is:
 The remaining crates, including all nine applications, register no tests:
 `aether-syscall`, `aether-identity`, `aether-fs`, `aether-relay`,
 `aether-name`, `aether-db`, `aether-compute`, `aether-ui`, `aether-net`.
+
+The suite also passes on stable:
+
+```sh
+cargo +1.100.0 test --workspace --locked -- --test-threads=1
+```
+
+Exit status 0, **64 passed, 0 failed, 0 ignored**. That run emits two manifest
+warnings:
+
+```
+warning: unused dependency `aether-hash`     (apps/fileshare)
+warning: unused dependency `aether-identity` (apps/messenger)
+```
 
 The transport test binds fixed ports 51000 and 51001 on `::1`, which is why the
 suite is run single-threaded. Several tests in `aether-p2p` generate ML-DSA keys,
