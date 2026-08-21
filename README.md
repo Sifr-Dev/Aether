@@ -55,8 +55,8 @@ What exists only as a design or a partial implementation:
 
 Aether explores a small set of ideas in one workspace: identity as a hash of a
 post-quantum public key, content addressed by SHA3-256, access expressed as
-capability rights, state reconciled through a Merkle tree, and a transport that
-authenticates peers with ML-DSA and agrees a key with ML-KEM. Every library is
+capability rights, state summarised by a Merkle tree, and a transport that uses
+ML-DSA for peer signatures and ML-KEM to agree a key. Every library is
 `#![no_std]` and uses `alloc` where it needs dynamic storage. The only operating
 system interface is a raw x86_64 Linux syscall shim.
 
