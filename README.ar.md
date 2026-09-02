@@ -2,6 +2,8 @@
 
 [English](README.md) | **العربية**
 
+<p align="center"><img src="assets/brand/product.svg" alt="Aether" width="64" height="64"></p>
+
 # Aether
 
 نموذج أولي لنظام نظير إلى نظير مكتوب بلغة Rust ضمن `no_std`، يتضمن تغليف
@@ -160,6 +162,8 @@ fuzzing، ولا تحليل صوري. نموذج القدرات غير مفرو�
 - [التحقق](docs/VERIFICATION.md)
 - [الحدود](docs/LIMITS.md)
 - [مصدر متجهات NIST](libs/aether-crypto/tests/vectors/PROVENANCE.md)
+
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aether/">Aether</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
 
 ## الترخيص
 
