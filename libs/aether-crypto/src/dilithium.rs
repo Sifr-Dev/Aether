@@ -24,14 +24,15 @@ const TAU: usize = 60;
 const GAMMA1: i32 = 1 << 19;
 const GAMMA2: i32 = (Q - 1) / 32;
 const BETA: usize = TAU * ETA;
-const OMEGA: usize = 80;
+// FIPS 204, Table 2 (ML-DSA-87): omega = 75 and |c~| = lambda/4 = 64 bytes.
+const OMEGA: usize = 75;
 const D: usize = 13;
 const POLYT1_PACKEDBYTES: usize = 320;
 const POLYT0_PACKEDBYTES: usize = 416;
 const POLYETA_PACKEDBYTES: usize = 96;
 const POLYZ_PACKEDBYTES: usize = 640;
 const POLYW1_PACKEDBYTES: usize = 128;
-const CTILDEBYTES: usize = 32;
+const CTILDEBYTES: usize = 64;
 const ALPHA: i32 = 2 * GAMMA2;
 
 pub struct DilithiumKeypair {
@@ -185,8 +186,9 @@ fn power2round(a0: &mut i32, a: i32) -> i32 {
 }
 
 fn decompose(a0: &mut i32, a: i32) -> i32 {
+    // FIPS 204 Algorithm 36, case 2*gamma2 = 523776 (gamma2 = (q-1)/32).
     let mut a1 = (a.wrapping_add(127)) >> 7;
-    a1 = (a1.wrapping_mul((1 << 30) / GAMMA2).wrapping_add(1 << 23)) >> 24;
+    a1 = (a1.wrapping_mul(1025).wrapping_add(1 << 21)) >> 22;
     a1 &= (Q - 1) / ALPHA - 1;
     *a0 = a.wrapping_sub(a1.wrapping_mul(ALPHA));
     let t = ((Q - 1) / 2).wrapping_sub(*a0) >> 31;
@@ -758,6 +760,12 @@ fn unpack_sig(c: &mut [u8; CTILDEBYTES], z: &mut [[i32; N]; L], h: &mut [[i32; N
             if idx >= N {
                 return true;
             }
+            // FIPS 204 requires the hint indices within one polynomial to be
+            // strictly increasing. Without this check a non-canonical
+            // re-encoding of the same hint set would be accepted.
+            if j > k && sig[offset + j] <= sig[offset + j - 1] {
+                return true;
+            }
             h[i][idx] = 1;
         }
     }
@@ -776,11 +784,13 @@ fn polyt1_unpack(buf: &[u8]) -> [i32; N] {
 }
 
 fn polyvecl_uniform_gamma1(seed: &[u8; 64], nonce: u16) -> [[i32; N]; L] {
+    // FIPS 204 Algorithm 35: each polynomial is sampled with
+    // nonce = L * kappa + i, not kappa + i.
     let mut v = [[0i32; N]; L];
     for i in 0..L {
         let mut h = Keccak::shake256();
         h.absorb(seed);
-        h.absorb(&(nonce + i as u16).to_le_bytes());
+        h.absorb(&(L as u16).wrapping_mul(nonce).wrapping_add(i as u16).to_le_bytes());
         let mut ctx = [0u8; 640];
         h.squeeze(&mut ctx);
         v[i] = polyz_unpack(&ctx[..POLYZ_PACKEDBYTES]);
@@ -1042,6 +1052,45 @@ pub fn verify_with_context(
     context: &[u8],
     sig: &[u8; SIGNATURE_BYTES],
 ) -> bool {
+    let mut tr = [0u8; 64];
+    {
+        let mut h = Keccak::shake256();
+        h.absorb(pk);
+        h.squeeze(&mut tr);
+    }
+    let mu = message_representative(&tr, context, msg);
+    verify_with_mu(pk, &mu, sig)
+}
+
+/// FIPS 204 Algorithm 8 (ML-DSA.Verify_internal): verification against the
+/// internal message `M'` (no domain-separation prefix). Exposed only for
+/// conformance fixtures so an application cannot accidentally bypass the
+/// external prefix.
+#[cfg(any(test, feature = "test-vectors"))]
+pub fn verify_internal(
+    pk: &[u8; PUBLIC_KEY_BYTES],
+    msg_prime: &[u8],
+    sig: &[u8; SIGNATURE_BYTES],
+) -> bool {
+    let mut tr = [0u8; 64];
+    {
+        let mut h = Keccak::shake256();
+        h.absorb(pk);
+        h.squeeze(&mut tr);
+    }
+    let mut state = Keccak::shake256();
+    state.absorb(&tr);
+    state.absorb(msg_prime);
+    let mut mu = [0u8; 64];
+    state.squeeze(&mut mu);
+    verify_with_mu(pk, &mu, sig)
+}
+
+fn verify_with_mu(
+    pk: &[u8; PUBLIC_KEY_BYTES],
+    mu: &[u8; 64],
+    sig: &[u8; SIGNATURE_BYTES],
+) -> bool {
     let mut rho = [0u8; 32];
     let mut t1 = [[0i32; N]; K];
     unpack_pk(&mut rho, &mut t1, pk);
@@ -1057,14 +1106,6 @@ pub fn verify_with_context(
     if polyvecl_chknorm(&z_vec, GAMMA1 - BETA as i32) {
         return false;
     }
-
-    let mut tr = [0u8; 64];
-    {
-        let mut h = Keccak::shake256();
-        h.absorb(pk);
-        h.squeeze(&mut tr);
-    }
-    let mu = message_representative(&tr, context, msg);
 
     let mat = polyvec_matrix_expand(&rho);
     let cp = poly_challenge(&c_bytes);
@@ -1096,7 +1137,7 @@ pub fn verify_with_context(
     let mut c2 = [0u8; CTILDEBYTES];
     {
         let mut state = Keccak::shake256();
-        state.absorb(&mu);
+        state.absorb(mu);
         state.absorb(&w1_packed);
         state.squeeze(&mut c2);
     }
