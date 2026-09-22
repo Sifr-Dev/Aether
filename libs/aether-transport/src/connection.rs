@@ -3,7 +3,7 @@ use aether_identity::IdentityBundle;
 use crate::Result;
 use crate::TransportError;
 use crate::handshake::Handshake;
-use crate::channel::EncryptedChannel;
+use crate::channel::{Direction, EncryptedChannel};
 use crate::crypto_stream::CryptoStream;
 use crate::packet::{PacketHeader, Frame, decode_frames, encode_frame};
 
@@ -109,13 +109,16 @@ impl Connection {
                 self.process_frames(frames)?;
             }
             ConnectionState::Established => {
-                // Parse frames encrypted
-                if let Some(channel) = &mut self.channel {
-                    let mut plaintext = alloc::vec![0u8; frames_data.len()];
-                    let len = channel.decrypt(frames_data, &mut plaintext)?;
-                    let frames = decode_frames(&plaintext[..len])?;
-                    self.process_frames(frames)?;
-                }
+                // Parse frames encrypted. The complete frame sequence is the
+                // AEAD payload; individual frames are never encrypted again.
+                let channel = self
+                    .channel
+                    .as_mut()
+                    .ok_or(TransportError::InvalidState)?;
+                let mut plaintext = alloc::vec![0u8; frames_data.len()];
+                let len = channel.decrypt(frames_data, &mut plaintext)?;
+                let frames = decode_frames(&plaintext[..len])?;
+                self.process_frames(frames)?;
             }
             ConnectionState::Closed => return Err(TransportError::ConnectionLost),
         }
@@ -159,19 +162,22 @@ impl Connection {
                                 self.state = ConnectionState::Established;
                                 self.remote_identity = self.handshake.remote_identity();
                                 if let Ok(key) = self.handshake.session_key() {
-                                    self.channel = Some(EncryptedChannel::new(key));
+                                    self.channel = Some(EncryptedChannel::new(
+                                        key,
+                                        Direction::from_is_initiator(self.is_initiator),
+                                    ));
                                 }
                             }
                         }
                     }
                 }
                 Frame::Stream { id: _, offset: _, data } => {
-                    if let Some(channel) = &mut self.channel {
-                        let mut out = alloc::vec![0u8; data.len()];
-                        if let Ok(len) = channel.decrypt(&data, &mut out) {
-                            out.truncate(len);
-                            self.recv_queue.push(out);
-                        }
+                    // Stream data arrives as plaintext because the whole frame
+                    // sequence was decrypted at packet level. Outside the
+                    // established state there is no channel, so unencrypted
+                    // stream frames are ignored rather than delivered.
+                    if self.state == ConnectionState::Established {
+                        self.recv_queue.push(data);
                     }
                 }
                 Frame::Padding(_) => {}
@@ -209,35 +215,33 @@ impl Connection {
                 if let Some(channel) = &mut self.channel {
                     let mut msgs = alloc::vec::Vec::new();
                     core::mem::swap(&mut msgs, &mut self.send_queue);
-                    
+
                     for msg in msgs {
-                        // Max encrypted size is msg.len() + 16 (Poly1305 tag)
-                        let mut out = alloc::vec![0u8; msg.len() + 16];
-                        if let Ok(len) = channel.encrypt(&msg, &mut out) {
-                            out.truncate(len);
-                            
-                            // Fragment into 1200 byte frames if needed (stubbed for simple cases)
-                            // For RPC messages, they are tiny (Ping/Pong/FindNode are < 100 bytes).
-                            // Only FindNodeReply with many peers can be large.
-                            // We will assume they fit in one frame for Phase 0.
-                            
-                            let frame = Frame::Stream {
-                                id: 1, // Single stream for RPC
-                                offset: 0, // No proper offset tracking yet
-                                data: out,
-                            };
-                            
-                            let mut packet = alloc::vec![0u8; crate::packet::PACKET_HEADER_SIZE];
-                            let header = PacketHeader {
-                                connection_id: self.id,
-                                packet_number: self.next_packet_number,
-                            };
-                            header.encode(&mut packet)?;
-                            self.next_packet_number += 1;
-                            
-                            encode_frame(&frame, &mut packet);
-                            packets.push(packet);
-                        }
+                        // Encrypt the complete frame sequence, matching the
+                        // established-state receive path. The record is
+                        // [nonce][ciphertext][tag] around the encoded frames.
+                        let mut frame_buf = alloc::vec::Vec::new();
+                        let frame = Frame::Stream {
+                            id: 1, // Single stream for RPC
+                            offset: 0, // No proper offset tracking yet
+                            data: msg,
+                        };
+                        encode_frame(&frame, &mut frame_buf);
+
+                        let mut record = alloc::vec![0u8; 24 + frame_buf.len() + 16];
+                        let len = channel.encrypt(&frame_buf, &mut record)?;
+                        record.truncate(len);
+
+                        let mut packet = alloc::vec![0u8; crate::packet::PACKET_HEADER_SIZE];
+                        let header = PacketHeader {
+                            connection_id: self.id,
+                            packet_number: self.next_packet_number,
+                        };
+                        header.encode(&mut packet)?;
+                        self.next_packet_number += 1;
+
+                        packet.extend_from_slice(&record);
+                        packets.push(packet);
                     }
                 }
             }
@@ -245,5 +249,52 @@ impl Connection {
         }
         
         Ok(packets)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn drive_handshake(initiator: &mut Connection, responder: &mut Connection) {
+        for _ in 0..64 {
+            for packet in initiator.generate_packets().unwrap() {
+                responder.handle_packet(&packet).unwrap();
+            }
+            for packet in responder.generate_packets().unwrap() {
+                initiator.handle_packet(&packet).unwrap();
+            }
+            if initiator.state == ConnectionState::Established
+                && responder.state == ConnectionState::Established
+            {
+                return;
+            }
+        }
+        panic!("handshake did not reach Established");
+    }
+
+    #[test]
+    fn established_state_delivers_messages_in_both_directions() {
+        let mut initiator = Connection::new_initiator(7, IdentityBundle::generate());
+        let mut responder = Connection::new_responder(7, IdentityBundle::generate());
+        drive_handshake(&mut initiator, &mut responder);
+
+        initiator.send_message(b"ping").unwrap();
+        for packet in initiator.generate_packets().unwrap() {
+            responder.handle_packet(&packet).unwrap();
+        }
+        assert_eq!(
+            responder.receive_messages(),
+            alloc::vec![b"ping".to_vec()]
+        );
+
+        responder.send_message(b"pong").unwrap();
+        for packet in responder.generate_packets().unwrap() {
+            initiator.handle_packet(&packet).unwrap();
+        }
+        assert_eq!(
+            initiator.receive_messages(),
+            alloc::vec![b"pong".to_vec()]
+        );
     }
 }
