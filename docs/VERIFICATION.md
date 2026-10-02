@@ -1,7 +1,7 @@
 # Verification
 
 This page records what was run against the current tree and what those runs
-prove. The commands were executed on 2025-05-09 on an AMD Ryzen 7 7435HS
+prove. The commands were executed on 2025-07-07 on an AMD Ryzen 7 7435HS
 running Linux 7.3.6, with `TMPDIR` set to a local cache directory and a separate
 Cargo target directory.
 
@@ -30,20 +30,20 @@ two manifest warnings it emits instead.
 cargo test --workspace --locked -- --test-threads=1
 ```
 
-Exit status 0. **64 passed, 0 failed, 0 ignored.** The distribution is:
+Exit status 0. **69 passed, 0 failed, 0 ignored.** The distribution is:
 
 | Crate | Tests | What they cover |
 | --- | --- | --- |
 | `aether-crypto` | 27 | 12 AEAD, 12 ML-DSA-87, 3 ML-KEM-1024 |
 | `aether-sync` | 10 | 1 text buffer, 9 Merkle tree |
 | `aether-p2p` | 6 | bucket placement, XOR distance, insertion, closest peers |
+| `aether-transport` | 6 | 4 channel nonce/replay tests, 1 connection message exchange, 1 UDP handshake |
 | `aether-hash` | 5 | NIST known answers for SHA3-256, SHA3-512, SHAKE128, SHAKE256 |
 | `aether-store` | 5 | intact, missing, wrong size, corrupted content, corrupted length |
 | `aether-capability` | 4 | custom right bits, range, delegation, empty delegation |
 | `aether-runtime` | 4 | header parsing, rejection, unsupported execution |
 | `aether-diststore` | 1 | erasure encode and decode with all data shards present |
 | `aether-mesh` | 1 | three-hop onion build and peel |
-| `aether-transport` | 1 | two-party UDP handshake reaches `Established` on loopback |
 
 The remaining crates, including all nine applications, register no tests:
 `aether-syscall`, `aether-identity`, `aether-fs`, `aether-relay`,
@@ -55,7 +55,7 @@ The suite also passes on stable:
 cargo +1.100.0 test --workspace --locked -- --test-threads=1
 ```
 
-Exit status 0, **64 passed, 0 failed, 0 ignored**. That run emits two manifest
+Exit status 0, **69 passed, 0 failed, 0 ignored**. That run emits two manifest
 warnings:
 
 ```
@@ -76,20 +76,19 @@ so a plain build cannot call the internal entry points they need.
 cargo test -p aether-crypto --locked --features test-vectors -- --test-threads=1
 ```
 
-Exit status 0. **33 passed, 0 failed, 3 ignored.** The run contains:
+Exit status 0. **39 passed, 0 failed, 0 ignored.** The run contains:
 
 - 27 `aether-crypto` unit tests.
 - 4 ML-KEM-1024 checks against official NIST ACVP vectors: key generation,
   deterministic encapsulation, valid decapsulation, and implicit rejection of
   a modified ciphertext. All pass.
-- 5 ML-DSA-87 checks: key generation passes against the official vector;
-  deterministic signing, hedged signing and verification of an official valid
-  signature are ignored.
+- 8 ML-DSA-87 checks against official NIST ACVP vectors: key generation,
+  deterministic signing, hedged signing, external verification of a valid
+  signature, internal-interface verification, rejection of a modified message,
+  rejection of a modified hint, and a roundtrip regression. All pass.
 
-The three ignored checks are not passing evidence. They record known
-non-conformance with FIPS 204. The fixture provenance, including the upstream
-commit and the SHA-256 of every source file, is in
-`libs/aether-crypto/tests/vectors/PROVENANCE.md`.
+The fixture provenance, including the upstream commit and the SHA-256 of every
+source file, is in `libs/aether-crypto/tests/vectors/PROVENANCE.md`.
 
 ### Bare-metal target build
 
@@ -122,9 +121,18 @@ eight follow the same pattern.
 - ML-KEM-1024 key generation, encapsulation and decapsulation reproduce the
   official ACVP result for the selected vectors, including the specified
   implicit rejection value for a modified ciphertext.
-- ML-DSA-87 key generation reproduces the official ACVP result.
+- ML-DSA-87 key generation, deterministic and hedged signing, and external and
+  internal verification reproduce the selected official ACVP results. The
+  modified-message and modified-hint cases are rejected.
 - XChaCha20-Poly1305 and AES-256-GCM match the cited RFC 8439, NIST GCM, IETF
   and OpenSSL-derived vectors, reject a wrong key, and round-trip.
+- The encrypted channel derives a direction byte into every nonce. A test
+  iterates 4096 sequence numbers and asserts that the two directions never
+  produce the same nonce, and another test confirms that opposite directions can
+  exchange records under the same session key while a channel rejects a record
+  from its own direction. Nonce tampering, replay and short buffers are rejected.
+- A connection-level test completes the handshake and delivers one message in
+  each direction through the established-state frame path.
 - A content block is returned only when both its stored length and its digest
   match the reference.
 - Capability delegation cannot add a right that the delegating mask does not
@@ -136,18 +144,20 @@ eight follow the same pattern.
 
 ## What the tests do not establish
 
-- **ML-DSA-87 signing and verification conformance.** Internal sign and verify
-  agree with each other; official signatures are rejected. This is the largest
-  gap in the cryptographic claims.
+- **Full ML-DSA-87 conformance beyond the selected vectors.** The included
+  ACVP groups pass, but the repository does not run the complete ACVP suite and
+  makes no interoperability claim beyond those fixtures.
 - **Constant-time behaviour.** No timing harness, statistical test or
   side-channel review exists. The utility comparisons are branch-free over
   equal-length inputs, but the KEM and signature code contains data-dependent
   branches and table indexing.
-- **Transport data transfer.** The loopback test stops at `Established` and does
-  not send an application message. The established-state send and receive paths
-  do not agree on where encryption is applied.
+- **Transport data transfer over UDP.** The loopback test stops at `Established`
+  and does not send an application message. The connection-level test covers
+  message delivery in both directions but bypasses the socket and the endpoint.
 - **Loss, reordering, duplication or congestion.** The acknowledgement frame is
-  ignored and handshake packets are marked delivered immediately.
+  ignored, handshake packets are marked delivered immediately, and the receiving
+  channel accepts only the next contiguous nonce. There is no retransmission or
+  sliding replay window.
 - **Any network beyond loopback.** There is no test over a real interface, NAT,
   IPv4, packet loss or a long delay.
 - **Persistence.** No test restarts a process and reads data back.

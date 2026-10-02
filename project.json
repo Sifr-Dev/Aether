@@ -10,6 +10,6 @@
   "status": "experimental",
   "primary_language": "Rust",
   "license": "MIT",
-  "test_count": 64,
+  "test_count": 69,
   "repository": "https://github.com/Sifr-Dev/Aether"
 }

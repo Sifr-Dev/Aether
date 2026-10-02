@@ -12,7 +12,7 @@ the cryptography.
 | --- | --- | --- |
 | Hash | Keccak-f[1600], SHA3-256, SHA3-512, SHAKE128, SHAKE256 | NIST known answers for empty input and `abc` pass |
 | Key encapsulation | ML-KEM-1024 as specified by FIPS 203 | selected NIST ACVP key generation, encapsulation and decapsulation vectors pass |
-| Signatures | ML-DSA-87 as specified by FIPS 204 | key generation passes the official vector; signing and verification do not conform |
+| Signatures | ML-DSA-87 as specified by FIPS 204 | selected official vectors pass: key generation, deterministic and hedged signing, external and internal verification, modified-message and modified-hint rejection |
 | AEAD | XChaCha20-Poly1305 and AES-256-GCM | published vectors pass |
 | Randomness | Linux `getrandom` | failures are returned, not replaced with zeros |
 
@@ -20,17 +20,17 @@ These are post-quantum algorithms in the sense that ML-KEM and ML-DSA are the
 NIST lattice standards. The implementation itself has no security review, no
 formal analysis and no external audit.
 
-### ML-DSA-87 is not conformant
+### ML-DSA-87 is verified against selected vectors only
 
-Key generation matches FIPS 204. Signature generation does not reproduce the
-official deterministic or hedged vectors, and verification rejects a valid
-official signature. Internal signing and verification agree with each other,
-which proves self-consistency only.
+Key generation, deterministic signing, hedged signing and external and internal
+verification reproduce the selected official NIST ACVP vectors. The official
+modified-message and modified-hint cases are rejected. Passing selected vectors
+is not a full conformance claim: the suite does not cover every ACVP group, the
+implementation has no independent review, and it is not constant time.
 
-The transport handshake depends on this verifier. Authentication between peers
-therefore rests on a signature scheme that is not standards-conformant and has
-not been analysed. The three official checks stay ignored rather than being
-weakened into self-tests.
+The transport handshake uses this signing and verification path, so peer
+authentication now rests on a scheme that matches the cited vectors. It still
+has no formal analysis and no external audit.
 
 ### The code is not constant time
 
@@ -57,22 +57,27 @@ Any security property that depends on capability enforcement is absent. Code
 that calls `check_access` gets a bit test; code that does not call it is
 unrestricted.
 
-### The encrypted channel reuses nonces
+### The encrypted channel has no loss recovery or key update
 
-The session key is shared by both directions, and the send counter on each side
-starts at zero. Both peers therefore encrypt different plaintexts with the same
-key and the same 24-byte nonce. XChaCha20-Poly1305 loses confidentiality under
-nonce reuse. The receiver also accepts the nonce from the record instead of
-checking it against its own counter.
+The session key is shared by both directions. Each 24-byte nonce is
+`direction || counter || zero padding`: one initiator-to-responder byte or one
+responder-to-initiator byte, then the 64-bit little-endian send counter, then
+fifteen zero bytes. The two directions therefore never produce the same nonce
+for the same sequence number.
 
-The established-state receive path decrypts the complete frame sequence, while
-the send path encrypts only the stream frame body. The two paths do not agree,
-so application data transfer is not usable even before considering the nonce
-problem.
+The receiver derives the next expected nonce from its own receive counter and
+rejects a record whose nonce differs. A replayed old record is refused. There is
+no sliding replay window, so reordered or dropped records fail permanently
+rather than being buffered or retransmitted.
 
-There is no replay window, no key update, no transcript hash and no finished
-message. The design intends forward secrecy by generating a fresh KEM key per
-handshake, but no review or test establishes that property.
+In the established state both peers encrypt the complete frame sequence as one
+AEAD record, and stream frame data is plaintext inside that record. The send and
+receive paths apply encryption at the same layer.
+
+There is no key update, no transcript hash and no finished message. The packet
+header, including the connection identifier and packet number, is outside the
+AEAD and is not authenticated. The design intends forward secrecy by generating
+a fresh KEM key per handshake, but no review or test establishes that property.
 
 ### The transport is unauthenticated at the network layer
 
@@ -142,7 +147,7 @@ channels, memory-safety problems or protocol errors.
 ## Use
 
 Do not use Aether to protect data, authenticate a peer, sign a message or carry
-traffic over a network. The cryptography is partly non-conformant and not
-constant time, the capability model is not enforced, the channel reuses nonces,
-and the transport has no usable established-state data path. The code is a
-research prototype for reading and for continued development.
+traffic over a network. The cryptography passes selected vectors but is not
+constant time and has no review, the capability model is not enforced, and the
+channel has no loss recovery, key update or authenticated transcript. The code is
+a research prototype for reading and for continued development.
