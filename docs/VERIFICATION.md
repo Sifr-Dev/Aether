@@ -2,8 +2,7 @@
 
 This page records what was run against the current tree and what those runs
 prove. The commands were executed on 2025-07-07 on an AMD Ryzen 7 7435HS
-running Linux 7.3.6, with `TMPDIR` set to a local cache directory and a separate
-Cargo target directory.
+running Linux 7.3.6.
 
 Two toolchains were used:
 
