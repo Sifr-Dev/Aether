@@ -1,5 +1,7 @@
 # Architecture
 
+**English** | [العربية](ar/ARCHITECTURE.md)
+
 Aether is a Cargo workspace of 19 `#![no_std]` libraries and 9 binary crates.
 The libraries never link the Rust standard library; types that need dynamic
 storage use `alloc`. The only operating system interface is the small syscall
