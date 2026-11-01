@@ -171,6 +171,7 @@ fuzzing، ولا تحليل صوري. نموذج القدرات غير مفرو�
 - [البنية](docs/ARCHITECTURE.md)
 - [التحقق](docs/VERIFICATION.md)
 - [الحدود](docs/LIMITS.md)
+- [الوثائق العربية](docs/ar/)
 - [مصدر متجهات NIST](libs/aether-crypto/tests/vectors/PROVENANCE.md)
 
 <p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aether/">Aether</a> · part of <a href="https://sifr.is-a.dev">Sifr</a></sub></p>
