@@ -10,3 +10,6 @@ zig-out/
 *.log
 .DS_Store
 .cargo
+
+# generated dependencies
+node_modules/
