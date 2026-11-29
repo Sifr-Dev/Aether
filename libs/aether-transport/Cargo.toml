@@ -1,0 +1,12 @@
+[package]
+name = "aether-transport"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+aether-crypto = { workspace = true }
+aether-identity = { workspace = true }
+aether-syscall = { workspace = true }
+aether-hash = { workspace = true }
+
