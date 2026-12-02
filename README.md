@@ -19,9 +19,14 @@ What runs today:
 - Keccak-f[1600] with SHA3-256, SHA3-512, SHAKE128 and SHAKE256.
 - ML-KEM-1024 key generation, encapsulation and decapsulation. Selected official
   NIST ACVP vectors pass, including implicit rejection of a modified ciphertext.
-- ML-DSA-87 key generation. Official key generation vectors pass.
+- ML-DSA-87 key generation, deterministic and hedged signing, and external and
+  internal verification. Selected official NIST ACVP vectors pass, including the
+  modified-message and modified-hint rejection cases.
 - XChaCha20-Poly1305 and AES-256-GCM with published vectors and round-trip
   tests.
+- A transport channel whose per-direction nonces, mandatory nonce checking and
+  packet-level encryption give the established state a working application data
+  path.
 - In-memory content addressing that verifies both digest and declared length
   before returning a block.
 - A capability rights-mask type where delegation cannot add rights.
@@ -33,9 +38,11 @@ What runs today:
 
 What exists only as a design or a partial implementation:
 
-- ML-DSA-87 signing and verification do not conform to FIPS 204. Internal
-  round-trips pass; official signatures are rejected. The conformance checks
-  are ignored with the failure recorded.
+- No loss recovery. Acknowledgements are decoded and ignored, packets are never
+  retransmitted, and out-of-order records are rejected rather than buffered.
+- The channel has no key update, transcript hash or finished message, and the
+  packet header (connection id and packet number) is not authenticated by the
+  AEAD.
 - No mesh network: no route discovery, circuit key exchange, multi-hop
   forwarding, NAT traversal or DHT lookup.
 - No persistence: stores, names, queues and directories live in process memory.
@@ -43,8 +50,7 @@ What exists only as a design or a partial implementation:
   and decoding requires every original data shard.
 - No WebAssembly execution. Only the module header is parsed.
 - No user interface rendering and no application behaviour.
-- The transport has no usable established-state data path and reuses AEAD
-  nonces across directions. See [docs/LIMITS.md](docs/LIMITS.md).
+- See [docs/LIMITS.md](docs/LIMITS.md) for the complete list.
 
 ## What it is
 
@@ -87,13 +93,13 @@ The bare-metal compile check:
 cargo build --workspace --lib --locked --target x86_64-unknown-none
 ```
 
-Verified on 2026-12-02 with rustc 1.100.0 stable and with the pinned
+Verified on 2026-12-03 with rustc 1.100.0 stable and with the pinned
 `nightly-2026-07-01`:
 
-- Workspace build: exit 0, no errors, no warnings under the pinned toolchain.
-- Workspace tests: 64 passed, 0 failed, 0 ignored.
-- Conformance feature: 33 passed, 0 failed, 3 ignored. The ignored checks are
-  the three ML-DSA signing and verification vectors.
+- Workspace build: exit 0, no errors, no warnings in the libraries.
+- Workspace tests: 69 passed, 0 failed, 0 ignored.
+- Conformance feature: 39 passed, 0 failed, 0 ignored. All selected ML-DSA
+  signing, verification and rejection vectors run.
 - Bare-metal target: all 19 libraries compile for `x86_64-unknown-none`.
 
 The per-crate breakdown and the list of what the tests do not prove are in
@@ -145,18 +151,25 @@ capability model, storage, transport and the CRDT and sync types that exist.
 The cryptographic constructions are ML-KEM-1024 (FIPS 203), ML-DSA-87
 (FIPS 204), XChaCha20-Poly1305, AES-256-GCM, SHA3-256 and SHAKE. The ML-KEM
 implementation passes the selected official vectors. The ML-DSA implementation
-does not conform beyond key generation.
+reproduces the selected official vectors for key generation, deterministic and
+hedged signing, external and internal verification, and the two rejection cases.
+Those are selected vectors, not a full conformance or interoperability claim.
 
 The code is not constant time. Only `ct_eq`, `ct_select` and `ct_swap` are
 written for constant-time comparison; the KEM and signature code contains
 data-dependent branches and table lookups that have not been analysed. No timing
 tests have been run.
 
+The transport now gives each direction its own nonce space, checks every received
+nonce against the expected sequence number, and encrypts the whole frame
+sequence at packet level. It still has no loss recovery, replay window, key
+update or authenticated transcript, and its packet header is not covered by the
+AEAD.
+
 No part of Aether has been reviewed by an independent cryptographer or security
 engineer. There has been no audit, no fuzzing campaign and no formal analysis.
-The capability model is not enforced by any boundary, and the transport's
-encrypted channel reuses nonces. Do not use this code to protect data,
-authenticate a peer or carry traffic.
+The capability model is not enforced by any boundary. Do not use this code to
+protect data, authenticate a peer or carry traffic.
 
 ## Documentation
 

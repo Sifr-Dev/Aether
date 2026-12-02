@@ -215,31 +215,40 @@ the connection identifier is not authenticated. The responder assumes exactly
 one 8787-byte handshake message; the connection code uses that literal length
 when it decides that a handshake message is complete.
 
-The handshake authenticates possession of an ML-DSA-87 secret key through a
-verifier that is not FIPS 204 conformant. Its security properties have not been
-reviewed.
+The handshake authenticates possession of an ML-DSA-87 secret key with the FIPS
+204 signature and verification algorithms. Selected official NIST ACVP vectors
+for key generation, deterministic and hedged signing, external and internal
+verification, and the rejection cases pass. The signature covers the KEM public
+key (initiator) or the ciphertext together with that KEM key (responder). The
+connection identifier and the rest of the transcript are not signed, and its
+security properties have not been reviewed.
 
 ### Encrypted channel and stream state
 
 `EncryptedChannel` wraps XChaCha20-Poly1305 with a 32-byte session key. Each
-record is `[24-byte nonce][ciphertext][16-byte tag]`. The nonce is 8 bytes of
-little-endian counter followed by 16 zero bytes. Both peers use the same
-session key and both counters start at zero, so the two directions produce the
-same nonce sequence under the same key. That is nonce reuse for a stream cipher
-construction and must not be used for confidentiality. The receiving side copies
-the nonce from the record and increments its own counter without checking that
-the nonce is the expected one.
+record is `[24-byte nonce][ciphertext][16-byte tag]`. The nonce is one direction
+byte (`0` initiator to responder, `1` responder to initiator), an 8-byte
+little-endian send counter, and 15 zero bytes. Both peers use the same session
+key, but the direction byte makes the two nonce sequences disjoint.
 
-Packet acknowledgements are decoded and ignored. The handshake send buffer is
-marked acknowledged immediately after a packet is produced, so there is no
-loss recovery, retransmission, round-trip estimate or congestion control. There
-is no connection migration.
+`EncryptedChannel::new` takes the local direction and derives the peer's
+receive direction. The decrypt path computes the expected nonce from the receive
+counter and rejects any other value, so a replayed, reordered or misdirected
+record fails before decryption. Each counter starts at zero and increments per
+record. There is no key update and no sliding replay window.
 
-In the established state the receive path decrypts the complete frame sequence
-at packet level, while the send path encrypts only the stream frame body. The
-two paths do not agree. The loopback test drives the handshake to `Established`
-and does not exchange application data, which is why the mismatch is not
-detected by the test suite.
+In the established state the send path encodes the frames, encrypts the complete
+frame sequence as the AEAD payload, and prepends the packet header. The receive
+path decrypts the complete frame sequence and then parses frames; stream frame
+data is not encrypted a second time. The two paths therefore apply encryption at
+the same layer. Packet acknowledgements are decoded and ignored. The handshake
+send buffer is marked acknowledged immediately after a packet is produced, so
+there is no loss recovery, retransmission, round-trip estimate or congestion
+control. There is no connection migration.
+
+The loopback endpoint test drives the handshake to `Established`. A separate
+connection-level test completes the handshake and exchanges a message in each
+direction, exercising the established-state path without a network socket.
 
 ## Peer routing and mesh
 
