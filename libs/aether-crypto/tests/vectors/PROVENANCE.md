@@ -59,17 +59,16 @@ ML-KEM-1024 (`tests/ml_kem_nist.rs`) passes all four checks against the official
 fixtures: key generation, deterministic encapsulation, valid decapsulation, and
 implicit-rejection decapsulation of a modified ciphertext.
 
-ML-DSA-87 is not yet conformant:
+ML-DSA-87 (`tests/ml_dsa_nist.rs`) passes all eight checks against the selected
+official fixtures:
 
-- Key generation matches the official vector exactly (`official_ml_dsa_87_key_generation_matches_nist`).
-- Deterministic signature generation does not reproduce the official signature.
-  The check is `#[ignore]`d with the failure recorded rather than weakened.
-- Official valid signatures are currently rejected by `verify`. The positive
-  check is `#[ignore]`d for the same reason.
-
-Because verification rejects every input today, negative ("must not verify")
-tests would pass for the wrong reason and are deliberately not included; adding
-them now would be vacuous evidence.
+- Key generation matches the official vector exactly.
+- Deterministic and hedged signature generation reproduce the official
+  signatures.
+- External verification accepts the official valid signature.
+- Internal-interface verification accepts the official valid signature.
+- The official modified-message and modified-hint cases are rejected.
+- A local roundtrip remains as a regression check.
 
 Root causes identified while adding the fixtures:
 
@@ -80,9 +79,15 @@ Root causes identified while adding the fixtures:
 3. `ExpandA` absorbed a single little-endian `u16` nonce instead of
    `rho || column || row` as separate bytes.
 4. `ExpandS` absorbed a one-byte nonce instead of a two-byte little-endian one.
+5. ML-DSA-87 constants were wrong: `omega` was 80 instead of 75 and `c~` was 32
+   bytes instead of 64.
+6. `decompose` used a rounded `2^30 / gamma2` factor instead of the FIPS 204
+   constant `1025 / 2^22`.
+7. `ExpandMask` absorbed `nonce + i` instead of `L * nonce + i` for each
+   polynomial.
 
-Items 1-4 are fixed. Signature generation and verification still diverge from
-FIPS 204; the remaining difference has not yet been isolated.
+All seven are fixed. The suite now exercises every captured fixture, including
+the negative and internal-interface cases.
 
 ## License and attribution
 
@@ -95,20 +100,18 @@ in NIST-LICENSE.txt. Fixture extraction changed only representation: selected
 JSON fields were written as `name=value` hexadecimal/text lines; no field value
 or expected result was changed.
 
-## Unused fixtures and why
+## Fixture coverage
 
-Three captured fixtures are intentionally not wired into a test at this commit:
+All eleven captured fixtures are wired into tests:
 
-- `ml_dsa_87_modified_message_tc61.rsp`
-- `ml_dsa_87_modified_hint_tc166.rsp`
-- `ml_dsa_87_internal_verify_tc168.rsp`
+- Four ML-KEM-1024 fixtures in `tests/ml_kem_nist.rs`.
+- One ML-DSA-87 key-generation fixture in `tests/ml_dsa_nist.rs`.
+- Two ML-DSA-87 signature-generation fixtures in `tests/ml_dsa_nist.rs`.
+- Two ML-DSA-87 external-interface signature-verification fixtures, one valid
+  and one modified-message negative, in `tests/ml_dsa_nist.rs`.
+- Two ML-DSA-87 internal-interface signature-verification fixtures, one valid
+  and one modified-hint negative. These call the test-only `verify_internal`
+  entry point.
 
-The first two are negative sigVer cases ("must not verify"). While
-`dilithium::verify` rejects every input, asserting rejection would pass for the
-wrong reason and prove nothing, so they are not used. The third exercises the
-FIPS 204 *internal* interface (`signatureInterface=internal`), which operates on
-a precomputed `mu` with no context; the crate exposes no internal-interface entry
-point, so it cannot be exercised without first adding that API.
-
-They are retained so the eventual conformance work does not need to re-extract
-them. They must not be cited as passing evidence.
+The negative fixtures must be cited only as rejection evidence. Passing them
+does not replace a full ACVP run or an independent review.

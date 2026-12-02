@@ -8,14 +8,13 @@
 //!
 //! * Key generation conforms to FIPS 204 and is asserted against the official
 //!   vector.
-//! * Signature generation and verification do **not** yet reproduce the official
-//!   results. Those checks are `#[ignore]`d with the failure recorded instead of
-//!   being weakened to self-consistency; a roundtrip proves internal agreement,
-//!   not conformance.
+//! * Deterministic and hedged signature generation reproduce the official
+//!   results.
+//! * Verification accepts an official valid signature and rejects the official
+//!   modified-message and modified-hint cases.
 //!
-//! Negative ("must not verify") cases are intentionally absent. While
-//! verification rejects every input, such a test would pass for the wrong reason
-//! and would be vacuous evidence.
+//! A roundtrip test remains as a regression check, but it is no longer the only
+//! evidence for sign/verify agreement.
 
 use aether_crypto::dilithium;
 
@@ -83,10 +82,9 @@ fn official_ml_dsa_87_key_generation_matches_nist() {
     );
 }
 
-/// Known non-conformance: deterministic signature generation does not yet
-/// reproduce the official signature.
+/// FIPS 204 Algorithm 7 (ML-DSA.Sign) with `rnd = 0` must reproduce the official
+/// deterministic signature.
 #[test]
-#[ignore = "ML-DSA-87 sign does not yet conform to FIPS 204; see PROVENANCE.md"]
 fn official_ml_dsa_87_deterministic_signature_matches_nist() {
     let vector = Vector::new(include_str!("vectors/ml_dsa_87_pure_deterministic_tc61.rsp"));
     let sk: [u8; dilithium::SECRET_KEY_BYTES] = vector.array("sk");
@@ -99,12 +97,18 @@ fn official_ml_dsa_87_deterministic_signature_matches_nist() {
         vector.bytes("signature"),
         "ACVP ML-DSA-87 deterministic signature"
     );
+
+    // Deterministic signing must be reproducible.
+    assert_eq!(
+        signature,
+        dilithium::sign_with_context(&sk, &message, &context),
+        "deterministic signing must not depend on hidden state"
+    );
 }
 
-/// Known non-conformance: hedged signature generation does not yet reproduce the
-/// official signature for the published `rnd`.
+/// FIPS 204 Algorithm 7 hedged signing must reproduce the official signature for
+/// the published `rnd`.
 #[test]
-#[ignore = "ML-DSA-87 hedged signing does not yet conform to FIPS 204; see PROVENANCE.md"]
 fn official_ml_dsa_87_hedged_signature_matches_nist() {
     let vector = Vector::new(include_str!("vectors/ml_dsa_87_pure_hedged_tc241.rsp"));
     let sk: [u8; dilithium::SECRET_KEY_BYTES] = vector.array("sk");
@@ -120,9 +124,8 @@ fn official_ml_dsa_87_hedged_signature_matches_nist() {
     );
 }
 
-/// Known non-conformance: a valid official signature is currently rejected.
+/// FIPS 204 Algorithm 3 must accept an official valid signature.
 #[test]
-#[ignore = "ML-DSA-87 verify does not yet accept an official FIPS 204 signature; see PROVENANCE.md"]
 fn official_ml_dsa_87_valid_signature_verifies() {
     let vector = Vector::new(include_str!("vectors/ml_dsa_87_pure_verify_tc63.rsp"));
     let pk: [u8; dilithium::PUBLIC_KEY_BYTES] = vector.array("pk");
@@ -136,8 +139,52 @@ fn official_ml_dsa_87_valid_signature_verifies() {
     );
 }
 
-/// FIPS 204 requires signatures and keys to round-trip through this
-/// implementation. This proves internal agreement only, not conformance.
+/// FIPS 204 Algorithm 3 must reject a signature over a modified message.
+#[test]
+fn official_ml_dsa_87_modified_message_is_rejected() {
+    let vector = Vector::new(include_str!("vectors/ml_dsa_87_modified_message_tc61.rsp"));
+    let pk: [u8; dilithium::PUBLIC_KEY_BYTES] = vector.array("pk");
+    let signature: [u8; dilithium::SIGNATURE_BYTES] = vector.array("signature");
+    let message = vector.bytes("message");
+    let context = vector.bytes("context");
+
+    assert!(
+        !dilithium::verify_with_context(&pk, &message, &context, &signature),
+        "official ML-DSA-87 modified-message case must not verify"
+    );
+}
+
+/// FIPS 204 Algorithm 8 must reject a signature with a modified hint.
+#[test]
+fn official_ml_dsa_87_modified_hint_is_rejected() {
+    let vector = Vector::new(include_str!("vectors/ml_dsa_87_modified_hint_tc166.rsp"));
+    let pk: [u8; dilithium::PUBLIC_KEY_BYTES] = vector.array("pk");
+    let signature: [u8; dilithium::SIGNATURE_BYTES] = vector.array("signature");
+    let message_prime = vector.bytes("message");
+
+    assert!(
+        !dilithium::verify_internal(&pk, &message_prime, &signature),
+        "official ML-DSA-87 modified-hint case must not verify"
+    );
+}
+
+/// FIPS 204 Algorithm 8 must accept an official valid internal-interface
+/// signature.
+#[test]
+fn official_ml_dsa_87_internal_signature_verifies() {
+    let vector = Vector::new(include_str!("vectors/ml_dsa_87_internal_verify_tc168.rsp"));
+    let pk: [u8; dilithium::PUBLIC_KEY_BYTES] = vector.array("pk");
+    let signature: [u8; dilithium::SIGNATURE_BYTES] = vector.array("signature");
+    let message_prime = vector.bytes("message");
+
+    assert!(
+        dilithium::verify_internal(&pk, &message_prime, &signature),
+        "official ML-DSA-87 internal-interface signature must verify"
+    );
+}
+
+/// Regression check that a locally generated keypair signs and verifies. The
+/// official-vector tests above, not this roundtrip, establish conformance.
 #[test]
 fn key_generation_and_signature_roundtrip() {
     let mut seed = [0u8; 64];
