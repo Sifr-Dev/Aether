@@ -1,5 +1,7 @@
 # Limits
 
+**English** | [العربية](ar/LIMITS.md)
+
 Aether is a prototype. The limits below are properties of the current tree, not
 a backlog. Read them before using any crate, and do not deploy the transport or
 the cryptography.

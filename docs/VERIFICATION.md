@@ -1,5 +1,7 @@
 # Verification
 
+**English** | [العربية](ar/VERIFICATION.md)
+
 This page records what was run against the current tree and what those runs
 prove. The commands were executed on 2026-12-03 on an AMD Ryzen 7 7435HS
 running Linux 7.3.6.
