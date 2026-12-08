@@ -184,3 +184,4 @@ protect data, authenticate a peer or carry traffic.
 ## License
 
 MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
+

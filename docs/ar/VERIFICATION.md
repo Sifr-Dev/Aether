@@ -180,3 +180,4 @@ cargo test --workspace --locked -- --test-threads=1
 ولا يشغّل ميزة `test-vectors` ولا هدف العتاد المجرّد ولا Clippy ولا rustfmt ولا
 هدف توليد عشوائي ولا قياس أداء.
 </div>
+

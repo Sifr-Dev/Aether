@@ -33,3 +33,4 @@ formulas. That is by design: the spec defines them over `OpPool`/`States` as
 static merge-algebra facts, and the comment at `AetherCrdtMerge.tla:50` says TLC
 evaluates them once per state. The dup-id model still makes `TotalOrder`
 evaluate to FALSE, so the deliberate violation is still caught.
+
