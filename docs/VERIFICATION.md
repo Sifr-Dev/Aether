@@ -188,3 +188,4 @@ cargo test --workspace --locked -- --test-threads=1
 
 It does not run the `test-vectors` feature, the bare-metal target, Clippy,
 rustfmt, a fuzz target or a benchmark.
+
