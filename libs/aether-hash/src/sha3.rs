@@ -1,5 +1,5 @@
 fn rc(t: usize) -> u64 {
-    if t.is_multiple_of(255) {
+    if t % 255 == 0 {
         return 1;
     }
     let mut r: u64 = 0x01;
