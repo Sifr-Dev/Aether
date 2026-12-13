@@ -50,7 +50,6 @@ What exists only as a design or a partial implementation:
   and decoding requires every original data shard.
 - No WebAssembly execution. Only the module header is parsed.
 - No user interface rendering and no application behaviour.
-- See [docs/LIMITS.md](docs/LIMITS.md) for the complete list.
 
 ## What it is
 
@@ -175,7 +174,6 @@ protect data, authenticate a peer or carry traffic.
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Verification](docs/VERIFICATION.md)
-- [Limits](docs/LIMITS.md)
 - [Arabic documentation](docs/ar/)
 - [NIST fixture provenance](libs/aether-crypto/tests/vectors/PROVENANCE.md)
 
@@ -184,4 +182,3 @@ protect data, authenticate a peer or carry traffic.
 ## License
 
 MIT. Copyright (c) 2026 Mohamed Salahy. See [LICENSE](LICENSE).
-

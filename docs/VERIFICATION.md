@@ -143,39 +143,6 @@ eight follow the same pattern.
 - Two endpoints on loopback complete the ML-KEM plus ML-DSA handshake and both
   report `Established`.
 
-## What the tests do not establish
-
-- **Full ML-DSA-87 conformance beyond the selected vectors.** The included
-  ACVP groups pass, but the repository does not run the complete ACVP suite and
-  makes no interoperability claim beyond those fixtures.
-- **Constant-time behaviour.** No timing harness, statistical test or
-  side-channel review exists. The utility comparisons are branch-free over
-  equal-length inputs, but the KEM and signature code contains data-dependent
-  branches and table indexing.
-- **Transport data transfer over UDP.** The loopback test stops at `Established`
-  and does not send an application message. The connection-level test covers
-  message delivery in both directions but bypasses the socket and the endpoint.
-- **Loss, reordering, duplication or congestion.** The acknowledgement frame is
-  ignored, handshake packets are marked delivered immediately, and the receiving
-  channel accepts only the next contiguous nonce. There is no retransmission or
-  sliding replay window.
-- **Any network beyond loopback.** There is no test over a real interface, NAT,
-  IPv4, packet loss or a long delay.
-- **Persistence.** No test restarts a process and reads data back.
-- **Concurrent or multi-peer operation.** No test runs more than two endpoints,
-  and no test exercises more than one writer to a store or CRDT.
-- **Malformed input handling.** The packet and RPC decoders have unit-level
-  bounds checks but no fuzzing or corpus.
-- **Distributed storage recovery.** The erasure test decodes with every data
-  shard intact. Parity-based reconstruction is not implemented.
-- **WebAssembly execution, UI rendering, applications, relay forwarding, name
-  resolution over a network, DHT lookup and mesh routing.** None of these paths
-  has an executing implementation, so no test can cover them.
-- **Performance.** There is no benchmark suite. This repository makes no
-  throughput, latency or memory claims.
-- **Reproducible builds.** The release profile is configured for optimisation,
-  but no reproducibility check compares two builds.
-
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs two commands on stable Rust for pushes to
@@ -188,4 +155,3 @@ cargo test --workspace --locked -- --test-threads=1
 
 It does not run the `test-vectors` feature, the bare-metal target, Clippy,
 rustfmt, a fuzz target or a benchmark.
-

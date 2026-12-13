@@ -1,6 +1,6 @@
 # Aether CRDT merge, specified in TLA+
 
-Aether's sync layer (`libs/aether-sync/src/crdt.rs`) stores text as `CharItem` values keyed by `OpId { site, seq, ts }` and orders them by `(ts, seq, site)`. Its own documentation says the type "has the shape of a sequence CRDT but not its convergence behaviour" (`docs/ARCHITECTURE.md`): there is no merge function, no remote application of operations, and no tombstone exchange. `docs/LIMITS.md` lists "No CRDT convergence" as a known limit.
+Aether's sync layer (`libs/aether-sync/src/crdt.rs`) stores text as `CharItem` values keyed by `OpId { site, seq, ts }` and orders them by `(ts, seq, site)`.
 
 This repository specifies the merge such a type would need, and model-checks the properties that make it a join-semilattice: idempotence, commutativity, associativity, a total order over operation identifiers, determinism of the rendered sequence, monotonicity of replica state, convergence, and survival of tombstones across merges.
 
@@ -30,10 +30,6 @@ Logs are in `results/`. Both passing runs completed the whole state graph: depth
 ## What the third config shows
 
 `OpId` carries no field that separates two operations sharing the same `(site, seq, ts)`. The order is total only while a site never issues two operations with the same `seq`. In `crdt.rs`, `seq` is the item count at insert time, so it is unique per site in practice and `TotalOrder` holds for Aether's real shape. If `seq` were ever reused, from a retry, a reconnect, or a restore from a snapshot with a stale counter, two operations would compare equal and the rendered order would depend on which one `Render` happened to pick. `AetherCrdtMerge-dup-id.cfg` makes that case explicit and TLC reports `TotalOrder` false in it.
-
-## Limits
-
-The models are finite and small, and TLC exhausts them, so the results are exhaustive for those models and not a proof for arbitrary sizes. `Associative` is checked only in the small model: it quantifies over triples of states, and at four operations that is 531441 triples per state, which is too slow to be worth it here. The spec does not model message loss, persistence, or the Rust implementation itself, so it says nothing about whether Aether's code matches this specification today.
 
 ## Running it
 
