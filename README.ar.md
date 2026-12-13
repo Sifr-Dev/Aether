@@ -51,7 +51,6 @@
   الترميز يحتاج كل شظايا البيانات الأصلية.
 - لا يوجد تنفيذ لـ WebAssembly. يُقرأ ترويسة الوحدة فقط.
 - لا توجد واجهة مستخدم مرسومة، ولا سلوك فعلي للتطبيقات.
-- القائمة الكاملة في [docs/LIMITS.md](docs/LIMITS.md).
 
 ## ما هو Aether
 
@@ -170,7 +169,6 @@ fuzzing، ولا تحليل صوري. نموذج القدرات غير مفرو�
 
 - [البنية](docs/ARCHITECTURE.md)
 - [التحقق](docs/VERIFICATION.md)
-- [الحدود](docs/LIMITS.md)
 - [الوثائق العربية](docs/ar/)
 - [مصدر متجهات NIST](libs/aether-crypto/tests/vectors/PROVENANCE.md)
 
@@ -185,4 +183,3 @@ MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
 المؤلف: Mohamed Salahy
 
 </div>
-
