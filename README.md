@@ -1,6 +1,6 @@
 **English** | [العربية](README.ar.md)
 
-<p align="center"><img src="assets/brand/product.svg" alt="Aether" width="64" height="64"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/Sifr-Dev/aether/main/.github/banner.svg" alt="Aether" width="72" height="72"></p>
 
 # Aether
 
