@@ -4,6 +4,8 @@
 
 # Aether
 
+[![CI](https://github.com/Sifr-Dev/Aether/actions/workflows/ci.yml/badge.svg)](https://github.com/Sifr-Dev/Aether/actions/workflows/ci.yml)
+
 A prototype of a peer-to-peer system in `no_std` Rust, with its own post-quantum
 key encapsulation and signatures, capability-shaped access control,
 content-addressed storage, a Merkle tree and a UDP transport. No external
@@ -103,6 +105,16 @@ Verified on 2025-07-07 with rustc 1.100.0 stable and with the pinned
 
 The per-crate breakdown and the list of what the tests do not prove are in
 [docs/VERIFICATION.md](docs/VERIFICATION.md).
+
+## Benchmarks (measured 2026-12-15)
+
+Test-suite timing measured with [`scripts/bench.sh`](scripts/bench.sh); this
+measures the existing test suite's wall time, not cryptographic micro-benchmarks.
+
+- Hardware: AMD Ryzen 7 7435HS, Linux 7.3.6-zen1-1-zen, 16 threads
+- Command: `/usr/bin/time -v cargo test --workspace --locked -- --test-threads=1`
+- Measured duration: 9.60s elapsed wall clock (9.13s user, 0.34s system)
+- Tests: 69 passed, 0 failed, 0 ignored
 
 ## Run an application
 
