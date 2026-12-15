@@ -1,6 +1,6 @@
-use alloc::vec::Vec;
-use aether_identity::Identity;
 use crate::*;
+use aether_identity::Identity;
+use alloc::vec::Vec;
 
 pub fn needs_repair(_ref: &BlockRef) -> bool {
     false

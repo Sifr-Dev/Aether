@@ -23,7 +23,9 @@ pub struct CreditLedger {
 
 impl CreditLedger {
     pub fn new() -> Self {
-        CreditLedger { spent: BTreeSet::new() }
+        CreditLedger {
+            spent: BTreeSet::new(),
+        }
     }
 
     pub fn is_spent(&self, serial: &[u8; 32]) -> bool {

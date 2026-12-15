@@ -52,9 +52,6 @@ dependencies = [
 [[package]]
 name = "aether-fileshare"
 version = "0.1.0"
-dependencies = [
- "aether-hash",
-]
 
 [[package]]
 name = "aether-fs"
@@ -91,11 +88,6 @@ dependencies = [
 [[package]]
 name = "aether-messenger"
 version = "0.1.0"
-dependencies = [
- "aether-crypto",
- "aether-hash",
- "aether-identity",
-]
 
 [[package]]
 name = "aether-name"

@@ -1,5 +1,5 @@
-use crate::*;
 use crate::channel::EncryptedChannel;
+use crate::*;
 
 pub struct Stream {
     id: u32,
@@ -9,7 +9,11 @@ pub struct Stream {
 
 impl Stream {
     pub fn new(channel: EncryptedChannel, id: u32) -> Self {
-        Stream { id, channel, closed: false }
+        Stream {
+            id,
+            channel,
+            closed: false,
+        }
     }
 
     pub fn send(&mut self, data: &[u8], out: &mut [u8]) -> Result<usize> {
@@ -30,7 +34,7 @@ impl Stream {
         self.closed = true;
         Ok(())
     }
-    
+
     pub fn id(&self) -> u32 {
         self.id
     }

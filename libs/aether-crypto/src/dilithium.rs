@@ -1,5 +1,5 @@
-use aether_hash::sha3::*;
 use crate::util::*;
+use aether_hash::sha3::*;
 
 pub const PUBLIC_KEY_BYTES: usize = 2592;
 pub const SECRET_KEY_BYTES: usize = 4896;
@@ -65,7 +65,11 @@ fn zeta_table() -> ([i32; 256], i32) {
     }
     let inv_256 = modpow(256, Q as u32 - 2);
     let inv = (r_mod * r_mod % q * inv_256) % q;
-    let invntt_factor = if inv > q / 2 { (inv - q) as i32 } else { inv as i32 };
+    let invntt_factor = if inv > q / 2 {
+        (inv - q) as i32
+    } else {
+        inv as i32
+    };
     (zetas, invntt_factor)
 }
 
@@ -230,9 +234,7 @@ fn poly_uniform(seed: &[u8; 32], column: u8, row: u8) -> [i32; N] {
     while ctr < N {
         let mut pos = off;
         while ctr < N && pos + 3 <= buf.len() {
-            let t = buf[pos] as u32
-                | (buf[pos + 1] as u32) << 8
-                | (buf[pos + 2] as u32) << 16;
+            let t = buf[pos] as u32 | (buf[pos + 1] as u32) << 8 | (buf[pos + 2] as u32) << 16;
             let t = t & 0x7FFFFF;
             pos += 3;
             if (t as i32) < Q {
@@ -321,9 +323,7 @@ fn polyveck_uniform_eta(seed: &[u8; 64], nonce: u16) -> [[i32; N]; K] {
 fn polyz_unpack(buf: &[u8]) -> [i32; N] {
     let mut r = [0i32; N];
     for i in 0..N / 2 {
-        r[2 * i] = buf[5 * i] as i32
-            | (buf[5 * i + 1] as i32) << 8
-            | (buf[5 * i + 2] as i32) << 16;
+        r[2 * i] = buf[5 * i] as i32 | (buf[5 * i + 1] as i32) << 8 | (buf[5 * i + 2] as i32) << 16;
         r[2 * i] &= 0xFFFFF;
         r[2 * i + 1] = ((buf[5 * i + 2] as i32) >> 4)
             | (buf[5 * i + 3] as i32) << 4
@@ -623,7 +623,11 @@ fn polyvec_matrix_expand(rho: &[u8; 32]) -> [[[i32; N]; L]; K] {
     mat
 }
 
-fn polyvec_matrix_pointwise_montgomery(t: &mut [[i32; N]; K], mat: &[[[i32; N]; L]; K], v: &[[i32; N]; L]) {
+fn polyvec_matrix_pointwise_montgomery(
+    t: &mut [[i32; N]; K],
+    mat: &[[[i32; N]; L]; K],
+    v: &[[i32; N]; L],
+) {
     for i in 0..K {
         let mut sum = [0i32; N];
         for j in 0..L {
@@ -653,8 +657,15 @@ fn pack_pk(pk: &mut [u8; PUBLIC_KEY_BYTES], rho: &[u8; 32], t1: &[[i32; N]; K]) 
     }
 }
 
-fn pack_sk(sk: &mut [u8; SECRET_KEY_BYTES], rho: &[u8; 32], tr: &[u8; 64], key: &[u8; 32],
-           t0: &[[i32; N]; K], s1: &[[i32; N]; L], s2: &[[i32; N]; K]) {
+fn pack_sk(
+    sk: &mut [u8; SECRET_KEY_BYTES],
+    rho: &[u8; 32],
+    tr: &[u8; 64],
+    key: &[u8; 32],
+    t0: &[[i32; N]; K],
+    s1: &[[i32; N]; L],
+    s2: &[[i32; N]; K],
+) {
     let mut offset = 0usize;
     sk[offset..offset + 32].copy_from_slice(rho);
     offset += 32;
@@ -679,7 +690,12 @@ fn pack_sk(sk: &mut [u8; SECRET_KEY_BYTES], rho: &[u8; 32], tr: &[u8; 64], key: 
     }
 }
 
-fn pack_sig(sig: &mut [u8; SIGNATURE_BYTES], c: &[u8; CTILDEBYTES], z: &[[i32; N]; L], h: &[[i32; N]; K]) {
+fn pack_sig(
+    sig: &mut [u8; SIGNATURE_BYTES],
+    c: &[u8; CTILDEBYTES],
+    z: &[[i32; N]; L],
+    h: &[[i32; N]; K],
+) {
     sig[..CTILDEBYTES].copy_from_slice(c);
     let mut offset = CTILDEBYTES;
     for i in 0..L {
@@ -712,9 +728,15 @@ fn unpack_pk(rho: &mut [u8; 32], t1: &mut [[i32; N]; K], pk: &[u8; PUBLIC_KEY_BY
     }
 }
 
-fn unpack_sk(rho: &mut [u8; 32], key: &mut [u8; 32], tr: &mut [u8; 64],
-             t0: &mut [[i32; N]; K], s1: &mut [[i32; N]; L], s2: &mut [[i32; N]; K],
-             sk: &[u8; SECRET_KEY_BYTES]) {
+fn unpack_sk(
+    rho: &mut [u8; 32],
+    key: &mut [u8; 32],
+    tr: &mut [u8; 64],
+    t0: &mut [[i32; N]; K],
+    s1: &mut [[i32; N]; L],
+    s2: &mut [[i32; N]; K],
+    sk: &[u8; SECRET_KEY_BYTES],
+) {
     let mut offset = 0usize;
     rho.copy_from_slice(&sk[offset..offset + 32]);
     offset += 32;
@@ -736,8 +758,12 @@ fn unpack_sk(rho: &mut [u8; 32], key: &mut [u8; 32], tr: &mut [u8; 64],
     }
 }
 
-fn unpack_sig(c: &mut [u8; CTILDEBYTES], z: &mut [[i32; N]; L], h: &mut [[i32; N]; K],
-              sig: &[u8; SIGNATURE_BYTES]) -> bool {
+fn unpack_sig(
+    c: &mut [u8; CTILDEBYTES],
+    z: &mut [[i32; N]; L],
+    h: &mut [[i32; N]; K],
+    sig: &[u8; SIGNATURE_BYTES],
+) -> bool {
     c.copy_from_slice(&sig[..CTILDEBYTES]);
     let mut offset = CTILDEBYTES;
     for i in 0..L {
@@ -750,7 +776,11 @@ fn unpack_sig(c: &mut [u8; CTILDEBYTES], z: &mut [[i32; N]; L], h: &mut [[i32; N
         }
     }
     for i in 0..K {
-        let k = if i == 0 { 0usize } else { sig[offset + OMEGA + i - 1] as usize };
+        let k = if i == 0 {
+            0usize
+        } else {
+            sig[offset + OMEGA + i - 1] as usize
+        };
         let end = sig[offset + OMEGA + i] as usize;
         if k > end || end > OMEGA {
             return true;
@@ -790,7 +820,12 @@ fn polyvecl_uniform_gamma1(seed: &[u8; 64], nonce: u16) -> [[i32; N]; L] {
     for i in 0..L {
         let mut h = Keccak::shake256();
         h.absorb(seed);
-        h.absorb(&(L as u16).wrapping_mul(nonce).wrapping_add(i as u16).to_le_bytes());
+        h.absorb(
+            &(L as u16)
+                .wrapping_mul(nonce)
+                .wrapping_add(i as u16)
+                .to_le_bytes(),
+        );
         let mut ctx = [0u8; 640];
         h.squeeze(&mut ctx);
         v[i] = polyz_unpack(&ctx[..POLYZ_PACKEDBYTES]);
@@ -1086,11 +1121,7 @@ pub fn verify_internal(
     verify_with_mu(pk, &mu, sig)
 }
 
-fn verify_with_mu(
-    pk: &[u8; PUBLIC_KEY_BYTES],
-    mu: &[u8; 64],
-    sig: &[u8; SIGNATURE_BYTES],
-) -> bool {
+fn verify_with_mu(pk: &[u8; PUBLIC_KEY_BYTES], mu: &[u8; 64], sig: &[u8; SIGNATURE_BYTES]) -> bool {
     let mut rho = [0u8; 32];
     let mut t1 = [[0i32; N]; K];
     unpack_pk(&mut rho, &mut t1, pk);
@@ -1149,7 +1180,11 @@ pub fn sign_detached(sk: &[u8; SECRET_KEY_BYTES], msg: &[u8]) -> [u8; SIGNATURE_
     sign(sk, msg)
 }
 
-pub fn verify_detached(pk: &[u8; PUBLIC_KEY_BYTES], msg: &[u8], sig: &[u8; SIGNATURE_BYTES]) -> bool {
+pub fn verify_detached(
+    pk: &[u8; PUBLIC_KEY_BYTES],
+    msg: &[u8],
+    sig: &[u8; SIGNATURE_BYTES],
+) -> bool {
     verify(pk, msg, sig)
 }
 
@@ -1176,7 +1211,15 @@ mod tests {
         let mut t0 = [[0i32; N]; K];
         let mut s1 = [[0i32; N]; L];
         let mut s2 = [[0i32; N]; K];
-        unpack_sk(&mut rho, &mut key, &mut tr, &mut t0, &mut s1, &mut s2, &kp.secret_key);
+        unpack_sk(
+            &mut rho,
+            &mut key,
+            &mut tr,
+            &mut t0,
+            &mut s1,
+            &mut s2,
+            &kp.secret_key,
+        );
         let (zetas, invntt_factor) = zeta_table();
         let mat = polyvec_matrix_expand(&rho);
 
@@ -1244,7 +1287,9 @@ mod tests {
             polyvecl_invntt_tomont(&mut z2, &zetas, invntt_factor);
             polyvecl_add_assign(&mut z2, &y);
             polyvecl_reduce(&mut z2);
-            if polyvecl_chknorm(&z2, GAMMA1 - BETA as i32) { continue; }
+            if polyvecl_chknorm(&z2, GAMMA1 - BETA as i32) {
+                continue;
+            }
 
             let mut w0_test = w0_low;
             let mut r0 = [[0i32; N]; K];
@@ -1252,18 +1297,24 @@ mod tests {
             polyveck_invntt_tomont(&mut r0, &zetas, invntt_factor);
             polyveck_sub_assign(&mut w0_test, &r0);
             polyveck_reduce(&mut w0_test);
-            if polyveck_chknorm(&w0_test, GAMMA2 - BETA as i32) { continue; }
+            if polyveck_chknorm(&w0_test, GAMMA2 - BETA as i32) {
+                continue;
+            }
 
             let mut hh = [[0i32; N]; K];
             polyveck_pointwise_poly_montgomery(&mut hh, &cp_ntt, &t0);
             polyveck_invntt_tomont(&mut hh, &zetas, invntt_factor);
             polyveck_reduce(&mut hh);
-            if polyveck_chknorm(&hh, GAMMA2) { continue; }
+            if polyveck_chknorm(&hh, GAMMA2) {
+                continue;
+            }
 
             polyveck_add_assign(&mut w0_test, &hh);
             let mut h_vec = [[0i32; N]; K];
             let hint_count = polyveck_make_hint(&mut h_vec, &w0_test, &w1_high);
-            if hint_count > OMEGA { continue; }
+            if hint_count > OMEGA {
+                continue;
+            }
 
             captured_w1_high = w1_high;
 
@@ -1348,9 +1399,17 @@ mod tests {
                 if w1_vfy[i][j] != captured_w1_high[i][j] && !found_bad {
                     let mut a0 = 0i32;
                     let hb = decompose(&mut a0, w1_copy[i][j]);
-                    assert_eq!(w1_vfy[i][j], captured_w1_high[i][j],
+                    assert_eq!(
+                        w1_vfy[i][j],
+                        captured_w1_high[i][j],
                         "w1 mismatch: post={} target={} hint={} raw_hb={} raw_w1={} expected={}",
-                        w1_vfy[i][j], captured_w1_high[i][j], h_vec[i][j], hb, w1_copy[i][j], w1_expected[i][j]);
+                        w1_vfy[i][j],
+                        captured_w1_high[i][j],
+                        h_vec[i][j],
+                        hb,
+                        w1_copy[i][j],
+                        w1_expected[i][j]
+                    );
                     found_bad = true;
                 }
             }
@@ -1365,24 +1424,41 @@ mod tests {
         let mut a0 = 0i32;
         // Check boundary at GAMMA2
         let _a1_lo = decompose(&mut a0, GAMMA2 - 1);
-        assert!(a0 <= GAMMA2 && a0 > -GAMMA2, "a0 out of range: {} for input {}", a0, GAMMA2 - 1);
+        assert!(
+            a0 <= GAMMA2 && a0 > -GAMMA2,
+            "a0 out of range: {} for input {}",
+            a0,
+            GAMMA2 - 1
+        );
 
         let _a1_mid = decompose(&mut a0, GAMMA2);
-        assert!(a0 <= GAMMA2 && a0 > -GAMMA2, "a0 out of range: {} for input {}", a0, GAMMA2);
+        assert!(
+            a0 <= GAMMA2 && a0 > -GAMMA2,
+            "a0 out of range: {a0} for input {GAMMA2}"
+        );
 
         let _a1_hi = decompose(&mut a0, GAMMA2 + 1);
-        assert!(a0 <= GAMMA2 && a0 > -GAMMA2, "a0 out of range: {} for input {}", a0, GAMMA2 + 1);
+        assert!(
+            a0 <= GAMMA2 && a0 > -GAMMA2,
+            "a0 out of range: {} for input {}",
+            a0,
+            GAMMA2 + 1
+        );
 
         // Check all values around GAMMA2
         for offset in 0..10 {
             let val = GAMMA2 - 2 + offset;
             let a1 = decompose(&mut a0, val);
-            assert!(a0 <= GAMMA2 && a0 > -GAMMA2, 
-                "a0={} out of range (-{}, {}] for input {}", a0, GAMMA2, GAMMA2, val);
+            assert!(
+                a0 <= GAMMA2 && a0 > -GAMMA2,
+                "a0={a0} out of range (-{GAMMA2}, {GAMMA2}] for input {val}"
+            );
             let restored = (a0 + a1 * ALPHA) % Q;
             let restored2 = if restored < 0 { restored + Q } else { restored };
-            assert!(restored2 == val || restored2 == val - Q || restored2 == val + Q,
-                "decompose identity: a0={} a1={} val={} restored={}", a0, a1, val, restored2);
+            assert!(
+                restored2 == val || restored2 == val - Q || restored2 == val + Q,
+                "decompose identity: a0={a0} a1={a1} val={val} restored={restored2}"
+            );
         }
     }
 
@@ -1399,7 +1475,15 @@ mod tests {
         let mut t0 = [[0i32; N]; K];
         let mut s1 = [[0i32; N]; L];
         let mut s2 = [[0i32; N]; K];
-        unpack_sk(&mut rho, &mut key, &mut tr, &mut t0, &mut s1, &mut s2, &kp.secret_key);
+        unpack_sk(
+            &mut rho,
+            &mut key,
+            &mut tr,
+            &mut t0,
+            &mut s1,
+            &mut s2,
+            &kp.secret_key,
+        );
 
         let pre = [0u8; 2];
         let mut mu = [0u8; 64];
@@ -1499,7 +1583,14 @@ mod tests {
             stat[4] += 1; // success
         }
         // r1, r2, r3, r4, successes
-        assert!(stat[4] > 0, "no successes r1={} r2={} r3={} r4={}", stat[0], stat[1], stat[2], stat[3]);
+        assert!(
+            stat[4] > 0,
+            "no successes r1={} r2={} r3={} r4={}",
+            stat[0],
+            stat[1],
+            stat[2],
+            stat[3]
+        );
     }
 
     #[test]
@@ -1507,7 +1598,10 @@ mod tests {
         let kp = generate_keypair(None);
         let msg = b"Hello, Aether!";
         let sig = sign(&kp.secret_key, msg);
-        assert!(verify(&kp.public_key, msg, &sig), "sign/verify roundtrip failed");
+        assert!(
+            verify(&kp.public_key, msg, &sig),
+            "sign/verify roundtrip failed"
+        );
     }
 
     #[test]
@@ -1515,7 +1609,10 @@ mod tests {
         let kp = generate_keypair(None);
         let msg = b"Hello, Aether!";
         let sig = sign(&kp.secret_key, msg);
-        assert!(!verify(&kp.public_key, b"Wrong message", &sig), "verify should reject wrong msg");
+        assert!(
+            !verify(&kp.public_key, b"Wrong message", &sig),
+            "verify should reject wrong msg"
+        );
     }
 
     #[test]
@@ -1524,7 +1621,10 @@ mod tests {
         let kp2 = generate_keypair(None);
         let msg = b"Hello, Aether!";
         let sig = sign(&kp1.secret_key, msg);
-        assert!(!verify(&kp2.public_key, msg, &sig), "verify should reject wrong key");
+        assert!(
+            !verify(&kp2.public_key, msg, &sig),
+            "verify should reject wrong key"
+        );
     }
 
     #[test]
@@ -1570,8 +1670,20 @@ mod tests {
         polyveck_ntt(&mut t0, &zetas);
 
         // Try first few nonces with counters
-        struct Counts { reject1: u32, reject2: u32, reject3: u32, reject4: u32, success: u32 }
-        let mut c = Counts { reject1: 0, reject2: 0, reject3: 0, reject4: 0, success: 0 };
+        struct Counts {
+            reject1: u32,
+            reject2: u32,
+            reject3: u32,
+            reject4: u32,
+            success: u32,
+        }
+        let mut c = Counts {
+            reject1: 0,
+            reject2: 0,
+            reject3: 0,
+            reject4: 0,
+            success: 0,
+        };
         for trial in 0..50 {
             let y = polyvecl_uniform_gamma1(&rhoprime, trial);
 
@@ -1645,8 +1757,10 @@ mod tests {
             let _ = c.success;
             return;
         }
-        panic!("rejections: r1={} r2={} r3={} r4={} succ={}",
-               c.reject1, c.reject2, c.reject3, c.reject4, c.success);
+        panic!(
+            "rejections: r1={} r2={} r3={} r4={} succ={}",
+            c.reject1, c.reject2, c.reject3, c.reject4, c.success
+        );
     }
 
     #[test]
@@ -1657,19 +1771,27 @@ mod tests {
         // zetas[k] = ζ^br8(k) * R mod Q (Montgomery form)
         // So: montgomery_reduce(ζ^br8(k) * R^2) = ζ^br8(k) * R^2 * R^(-1) = ζ^br8(k) * R mod Q
         // Our r_sq = R^2 mod Q, so ζ^128 * r_sq = ζ^128 * R^2 mod Q → montgomery_reduce gives ζ^128 * R
-        let r_mod = ((1u64 << 32) % Q as u64) as i64;          // R mod Q
-        let r_sq = (r_mod * r_mod) % Q as i64;                 // R^2 mod Q
+        let r_mod = ((1u64 << 32) % Q as u64) as i64; // R mod Q
+        let r_sq = (r_mod * r_mod) % Q as i64; // R^2 mod Q
         let qi64 = Q as i64;
         let q2i64 = (Q / 2) as i64;
-        let mont_centered = if r_mod > q2i64 { r_mod - qi64 } else { r_mod };  // MONT = -4186625
-        let mont_positive = if mont_centered < 0 { mont_centered + qi64 } else { mont_centered }; // R mod Q = 4193792
-        let zeta128_plain = modpow(1753, 128);                 // ζ^128 mod Q
+        let mont_centered = if r_mod > q2i64 { r_mod - qi64 } else { r_mod }; // MONT = -4186625
+        let mont_positive = if mont_centered < 0 {
+            mont_centered + qi64
+        } else {
+            mont_centered
+        }; // R mod Q = 4193792
+        let zeta128_plain = modpow(1753, 128); // ζ^128 mod Q
         let _zeta128_mont_via_r_sq = montgomery_reduce(zeta128_plain * r_sq); // our formula
         let _zeta128_mont_via_mont = montgomery_reduce(mont_positive * zeta128_plain); // ref: MONT * ζ^128
         assert_eq!(zetas[1], 25847, "zetas[1] mismatch");
-        assert_eq!(invntt_factor, 41978, "invntt_factor mismatch (got {}, ref=41978, or 41978-centered={})",
+        assert_eq!(
             invntt_factor,
-            if 41978 > Q/2 { 41978 - Q } else { 41978 });
+            41978,
+            "invntt_factor mismatch (got {}, ref=41978, or 41978-centered={})",
+            invntt_factor,
+            if 41978 > Q / 2 { 41978 - Q } else { 41978 }
+        );
     }
 
     #[test]
@@ -1691,12 +1813,23 @@ mod tests {
             let ai = if a[i] < 0 { a[i] + Q } else { a[i] };
             let oi = if orig[i] < 0 { orig[i] + Q } else { orig[i] };
             let expected = (oi as i64 * r_mod as i64) % Q as i64;
-            if (ai as i64 - if expected < 0 { expected + Q as i64 } else { expected }).abs() > Q as i64 / 4 {
+            if (ai as i64
+                - if expected < 0 {
+                    expected + Q as i64
+                } else {
+                    expected
+                })
+            .abs()
+                > Q as i64 / 4
+            {
                 match_mont = false;
             }
         }
-        assert!(match_mont, "invntt_tomont(ntt(a)) ≠ a * R: a[0]={} orig[0]={} R={}",
-            a[0], orig[0], r_mod);
+        assert!(
+            match_mont,
+            "invntt_tomont(ntt(a)) ≠ a * R: a[0]={} orig[0]={} R={}",
+            a[0], orig[0], r_mod
+        );
     }
 
     #[test]
@@ -1740,17 +1873,20 @@ mod tests {
         let mut max_diff = 0i32;
         for i in 0..N {
             let d = (c[i] - expected[i]).abs();
-            if d > max_diff { max_diff = d; }
+            if d > max_diff {
+                max_diff = d;
+            }
         }
         // Should match almost exactly (Montgomery reduction may have tiny error)
-        assert!(max_diff <= 1,
-            "NTT ring multiplication mismatch: max_diff={}. NTT domain may be wrong (plain vs Montgomery form)",
-            max_diff);
+        assert!(
+            max_diff <= 1,
+            "NTT ring multiplication mismatch: max_diff={max_diff}. NTT domain may be wrong (plain vs Montgomery form)"
+        );
     }
 
     #[test]
     fn test_zeta_table() {
-    let (zetas, invntt_factor) = zeta_table();
+        let (zetas, invntt_factor) = zeta_table();
         assert_eq!(zetas[0], 0);
 
         let a_base = {

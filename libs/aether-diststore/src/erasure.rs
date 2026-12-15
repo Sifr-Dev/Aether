@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use crate::*;
+use alloc::vec::Vec;
 
 // GF(2^8) multiplication using Russian Peasant algorithm
 fn gf_mul(mut a: u8, mut b: u8) -> u8 {
@@ -22,31 +22,33 @@ pub fn encode(data: &[u8], data_shards: usize, parity_shards: usize) -> Result<V
     if data_shards == 0 || data.is_empty() {
         return Err(DistStoreError::RepairFailed);
     }
-    
+
     let chunk_size = data.len().div_ceil(data_shards);
     let mut padded_data = data.to_vec();
     padded_data.resize(chunk_size * data_shards, 0);
-    
+
     let mut shards = Vec::with_capacity(data_shards + parity_shards);
     for i in 0..data_shards {
         shards.push(padded_data[i * chunk_size..(i + 1) * chunk_size].to_vec());
     }
-    
+
     // Vandermonde matrix encoding for parity
     for i in 0..parity_shards {
         let mut parity = alloc::vec![0u8; chunk_size];
         for (j, shard) in shards.iter().enumerate().take(data_shards) {
             // coefficient = (j + 1)^(i + 1)
             let mut coef = 1;
-            for _ in 0..=i { coef = gf_mul(coef, (j + 1) as u8); }
-            
+            for _ in 0..=i {
+                coef = gf_mul(coef, (j + 1) as u8);
+            }
+
             for k in 0..chunk_size {
                 parity[k] ^= gf_mul(coef, shard[k]);
             }
         }
         shards.push(parity);
     }
-    
+
     Ok(shards)
 }
 
@@ -57,7 +59,7 @@ pub fn decode(shards: &[Vec<u8>], data_shards: usize) -> Result<Vec<u8>> {
     if shards.len() < data_shards {
         return Err(DistStoreError::RepairFailed);
     }
-    
+
     let mut result = Vec::new();
     for shard in shards.iter().take(data_shards) {
         result.extend_from_slice(shard);
@@ -74,12 +76,12 @@ mod tests {
         let data = b"Hello, distributed world!";
         let data_shards = 4;
         let parity_shards = 2;
-        
+
         let shards = encode(data, data_shards, parity_shards).unwrap();
         assert_eq!(shards.len(), data_shards + parity_shards);
-        
+
         let decoded = decode(&shards, data_shards).unwrap();
-        
+
         // decoded might have padding, so we check if it starts with the original data
         assert!(decoded.starts_with(data));
     }

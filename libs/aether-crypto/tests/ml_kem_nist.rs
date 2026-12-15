@@ -53,9 +53,7 @@ fn official_ml_kem_1024_key_generation_matches_nist() {
     assert_eq!(ek.as_slice(), vector.bytes("ek"), "ACVP ML-KEM keyGen ek");
     assert_eq!(dk.as_slice(), vector.bytes("dk"), "ACVP ML-KEM keyGen dk");
 
-    let encapsulation = Vector::new(include_str!(
-        "vectors/ml_kem_1024_encapsulation_tc51.rsp"
-    ));
+    let encapsulation = Vector::new(include_str!("vectors/ml_kem_1024_encapsulation_tc51.rsp"));
     let ek = encapsulation.array("ek");
     let dk = encapsulation.array("dk");
     let msg = encapsulation.array("m");
@@ -80,25 +78,20 @@ fn official_valid_and_implicit_rejection_decapsulation() {
         "ml_kem_1024_modified_ciphertext_tc96.rsp",
     ] {
         let input = match name {
-            "ml_kem_1024_decapsulation_tc97.rsp" => include_str!(
-                "vectors/ml_kem_1024_decapsulation_tc97.rsp"
-            ),
+            "ml_kem_1024_decapsulation_tc97.rsp" => {
+                include_str!("vectors/ml_kem_1024_decapsulation_tc97.rsp")
+            }
             _ => include_str!("vectors/ml_kem_1024_modified_ciphertext_tc96.rsp"),
         };
         let vector = Vector::new(input);
-        let actual = kyber::decaps_deterministic(
-            &vector.array("dk"),
-            &vector.array("c"),
-        );
+        let actual = kyber::decaps_deterministic(&vector.array("dk"), &vector.array("c"));
         assert_eq!(actual.as_slice(), vector.bytes("k"), "ACVP case {name}");
     }
 }
 
 #[test]
 fn ciphertext_mutation_changes_shared_secret_and_matches_rejection_formula() {
-    let vector = Vector::new(include_str!(
-        "vectors/ml_kem_1024_decapsulation_tc97.rsp"
-    ));
+    let vector = Vector::new(include_str!("vectors/ml_kem_1024_decapsulation_tc97.rsp"));
     let dk = vector.array("dk");
     let mut ciphertext = vector.array("c");
     let valid = kyber::decaps_deterministic(&dk, &ciphertext);
@@ -111,8 +104,7 @@ fn ciphertext_mutation_changes_shared_secret_and_matches_rejection_formula() {
         "vectors/ml_kem_1024_modified_ciphertext_tc96.rsp"
     ));
     assert_eq!(
-        kyber::decaps_deterministic(&modified.array("dk"), &modified.array("c"))
-            .as_slice(),
+        kyber::decaps_deterministic(&modified.array("dk"), &modified.array("c")).as_slice(),
         modified.bytes("k"),
         "official implicit-rejection result"
     );
@@ -121,10 +113,7 @@ fn ciphertext_mutation_changes_shared_secret_and_matches_rejection_formula() {
 #[test]
 fn malformed_key_checks_reject_noncanonical_and_hash_mutations() {
     let vector = Vector::new(include_str!("vectors/ml_kem_1024_keygen_tc51.rsp"));
-    let (mut dk, mut ek) = kyber::keygen_deterministic(
-        &vector.array("d"),
-        &vector.array("z"),
-    );
+    let (mut dk, mut ek) = kyber::keygen_deterministic(&vector.array("d"), &vector.array("z"));
     assert!(kyber::valid_encapsulation_key(&ek));
     assert!(kyber::valid_decapsulation_key(&dk));
 
