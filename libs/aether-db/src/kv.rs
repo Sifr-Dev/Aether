@@ -7,7 +7,9 @@ pub struct KvStore {
 
 impl KvStore {
     pub fn new() -> Self {
-        KvStore { data: BTreeMap::new() }
+        KvStore {
+            data: BTreeMap::new(),
+        }
     }
 
     pub fn get(&self, key: &[u8]) -> super::Result<Vec<u8>> {
@@ -20,7 +22,10 @@ impl KvStore {
     }
 
     pub fn delete(&mut self, key: &[u8]) -> super::Result<()> {
-        self.data.remove(key).ok_or(super::DbError::NotFound).map(|_| ())?;
+        self.data
+            .remove(key)
+            .ok_or(super::DbError::NotFound)
+            .map(|_| ())?;
         Ok(())
     }
 }

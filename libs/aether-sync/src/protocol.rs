@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use crate::*;
+use alloc::vec::Vec;
 
 pub enum SyncMessage {
     StateAnnounce {

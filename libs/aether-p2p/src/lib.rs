@@ -2,9 +2,9 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_identity::Identity;
 use aether_transport::PeerAddr;
+use alloc::vec::Vec;
 
 pub mod dht;
 pub mod discovery;
@@ -31,8 +31,8 @@ pub struct PeerInfo {
     pub distance: [u8; 32],
 }
 
-use aether_transport::endpoint::Endpoint;
 use aether_identity::IdentityBundle;
+use aether_transport::endpoint::Endpoint;
 
 pub struct P2PNode {
     identity_bundle: IdentityBundle,
@@ -42,9 +42,9 @@ pub struct P2PNode {
 
 impl P2PNode {
     pub fn new(identity_bundle: IdentityBundle, port: u16) -> Result<Self> {
-        let endpoint = Endpoint::new(port, identity_bundle.clone())
-            .map_err(|_| P2PError::TransportError)?;
-        
+        let endpoint =
+            Endpoint::new(port, identity_bundle.clone()).map_err(|_| P2PError::TransportError)?;
+
         Ok(P2PNode {
             routing_table: dht::RoutingTable::new(identity_bundle.identity),
             identity_bundle,
@@ -71,7 +71,7 @@ impl P2PNode {
         if closest.first().map(|p| &p.identity) == Some(target) {
             return Ok(closest.remove(0));
         }
-        
+
         // P2P DHT Lookup (stubbed block for Kademlia logic)
         let alpha = self.routing_table.find_closest(target, ALPHA);
         if alpha.is_empty() {
@@ -85,7 +85,9 @@ impl P2PNode {
     pub fn connect(&mut self, target: &Identity) -> Result<u64> {
         let peer = self.find_peer(target)?;
         if let Some(addr) = peer.addrs.first() {
-            let conn_id = self.endpoint.connect(addr.ip, addr.port)
+            let conn_id = self
+                .endpoint
+                .connect(addr.ip, addr.port)
                 .map_err(|_| P2PError::TransportError)?;
             return Ok(conn_id);
         }
@@ -94,24 +96,25 @@ impl P2PNode {
 
     pub fn poll(&mut self) -> Result<()> {
         let _ = self.endpoint.poll();
-        
+
         // Read incoming RPC messages from established connections
         // Note: iter_mut is not trivial on BTreeMap, so we collect IDs first.
         let conn_ids: Vec<u64> = self.endpoint.connections.keys().copied().collect();
         for id in conn_ids {
             if let Some(conn) = self.endpoint.connections.get_mut(&id)
-                && conn.state == aether_transport::connection::ConnectionState::Established {
-                    let msgs = conn.receive_messages();
-                    for msg in msgs {
-                        if let Some(rpc) = rpc::RpcMessage::decode(&msg) {
-                            self.handle_rpc(id, rpc);
-                        }
+                && conn.state == aether_transport::connection::ConnectionState::Established
+            {
+                let msgs = conn.receive_messages();
+                for msg in msgs {
+                    if let Some(rpc) = rpc::RpcMessage::decode(&msg) {
+                        self.handle_rpc(id, rpc);
                     }
                 }
+            }
         }
         Ok(())
     }
-    
+
     fn handle_rpc(&mut self, conn_id: u64, msg: rpc::RpcMessage) {
         match msg {
             rpc::RpcMessage::Ping => {

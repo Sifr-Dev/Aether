@@ -2,12 +2,12 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_identity::Identity;
+use alloc::vec::Vec;
 
-pub mod routing;
-pub mod onion;
 pub mod circuit;
+pub mod onion;
+pub mod routing;
 
 pub const MAX_HOPS: u8 = 8;
 pub const ONION_LAYER_SIZE: usize = 1024;
@@ -58,7 +58,7 @@ impl MeshNode {
         // Since we don't have key exchange for the circuit yet, we use a zero key for the stub.
         let route = alloc::vec![*target];
         let keys = alloc::vec![[0u8; 32]];
-        
+
         let packet = onion::OnionPacket::build(data, &route, &keys)?;
         Ok(packet.data)
     }

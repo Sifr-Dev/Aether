@@ -1,6 +1,6 @@
-use alloc::vec::Vec;
 use crate::Result;
 use crate::TransportError;
+use alloc::vec::Vec;
 
 pub const PACKET_HEADER_SIZE: usize = 16;
 
@@ -13,19 +13,9 @@ pub struct PacketHeader {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Frame {
     Padding(usize),
-    Ack {
-        largest_acked: u64,
-        ack_delay: u64,
-    },
-    Crypto {
-        offset: u64,
-        data: Vec<u8>,
-    },
-    Stream {
-        id: u32,
-        offset: u64,
-        data: Vec<u8>,
-    },
+    Ack { largest_acked: u64, ack_delay: u64 },
+    Crypto { offset: u64, data: Vec<u8> },
+    Stream { id: u32, offset: u64, data: Vec<u8> },
 }
 
 impl PacketHeader {
@@ -44,7 +34,13 @@ impl PacketHeader {
         }
         let connection_id = u64::from_be_bytes(buf[0..8].try_into().unwrap());
         let packet_number = u64::from_be_bytes(buf[8..16].try_into().unwrap());
-        Ok((PacketHeader { connection_id, packet_number }, PACKET_HEADER_SIZE))
+        Ok((
+            PacketHeader {
+                connection_id,
+                packet_number,
+            },
+            PACKET_HEADER_SIZE,
+        ))
     }
 }
 
@@ -67,7 +63,10 @@ pub fn decode_frames(mut buf: &[u8]) -> Result<Vec<Frame>> {
                 }
                 let largest_acked = u64::from_be_bytes(buf[1..9].try_into().unwrap());
                 let ack_delay = u64::from_be_bytes(buf[9..17].try_into().unwrap());
-                frames.push(Frame::Ack { largest_acked, ack_delay });
+                frames.push(Frame::Ack {
+                    largest_acked,
+                    ack_delay,
+                });
                 buf = &buf[17..];
             }
             0x06 => {
@@ -110,7 +109,10 @@ pub fn encode_frame(frame: &Frame, out: &mut Vec<u8>) {
         Frame::Padding(len) => {
             out.resize(out.len() + len, 0x00);
         }
-        Frame::Ack { largest_acked, ack_delay } => {
+        Frame::Ack {
+            largest_acked,
+            ack_delay,
+        } => {
             out.push(0x02);
             out.extend_from_slice(&largest_acked.to_be_bytes());
             out.extend_from_slice(&ack_delay.to_be_bytes());

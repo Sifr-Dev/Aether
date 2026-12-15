@@ -58,7 +58,15 @@ pub fn syscall4(n: usize, a1: usize, a2: usize, a3: usize, a4: usize) -> usize {
     ret
 }
 
-pub fn syscall6(n: usize, a1: usize, a2: usize, a3: usize, a4: usize, a5: usize, a6: usize) -> usize {
+pub fn syscall6(
+    n: usize,
+    a1: usize,
+    a2: usize,
+    a3: usize,
+    a4: usize,
+    a5: usize,
+    a6: usize,
+) -> usize {
     let ret: usize;
     unsafe {
         asm!("syscall", in("rax") n, in("rdi") a1, in("rsi") a2, in("rdx") a3, in("r10") a4, in("r8") a5, in("r9") a6, out("rcx") _, out("r11") _, lateout("rax") ret, options(nostack));
@@ -79,7 +87,12 @@ pub fn socket(domain: i32, ty: i32, protocol: i32) -> Result<Fd> {
 /// If `dest` is `Some((addr, _))`, `addr` must point to a valid, properly aligned
 /// sockaddr buffer of the specified length. The kernel reads this buffer; undefined
 /// behavior results if the pointer is invalid.
-pub unsafe fn sendto(fd: Fd, buf: &[u8], flags: i32, dest: Option<(*const u8, u32)>) -> Result<usize> {
+pub unsafe fn sendto(
+    fd: Fd,
+    buf: &[u8],
+    flags: i32,
+    dest: Option<(*const u8, u32)>,
+) -> Result<usize> {
     let (addr, addrlen) = match dest {
         Some((a, l)) => (a as usize, l as usize),
         None => (0, 0),
@@ -113,7 +126,11 @@ pub fn recvfrom(fd: Fd, buf: &mut [u8], flags: i32) -> Result<RecvFrom> {
         &mut addrlen as *mut u32 as usize,
     ) as i64;
     if ret >= 0 {
-        let addr_out = if addrlen > 0 { Some((addr, addrlen)) } else { None };
+        let addr_out = if addrlen > 0 {
+            Some((addr, addrlen))
+        } else {
+            None
+        };
         Ok((ret as usize, addr_out))
     } else {
         Err(SyscallError(-ret as i32))
@@ -187,7 +204,14 @@ pub fn open(path: *const u8, flags: i32, mode: u32) -> Result<Fd> {
 /// # Safety
 /// `addr` must be a valid mapped region (or null for system-chosen address).
 /// The caller must ensure no aliasing violations.
-pub unsafe fn mmap(addr: *mut u8, length: usize, prot: i32, flags: i32, fd: i32, offset: i64) -> Result<*mut u8> {
+pub unsafe fn mmap(
+    addr: *mut u8,
+    length: usize,
+    prot: i32,
+    flags: i32,
+    fd: i32,
+    offset: i64,
+) -> Result<*mut u8> {
     let ret = syscall6(
         SYS_MMAP,
         addr as usize,

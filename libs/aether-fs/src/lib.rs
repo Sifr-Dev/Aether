@@ -27,11 +27,16 @@ struct DirEntry {
 
 impl Directory {
     pub fn new() -> Self {
-        Directory { entries: Vec::new() }
+        Directory {
+            entries: Vec::new(),
+        }
     }
 
     pub fn lookup(&self, name: &[u8]) -> Option<[u8; 32]> {
-        self.entries.iter().find(|e| e.name.as_slice() == name).map(|e| e.hash)
+        self.entries
+            .iter()
+            .find(|e| e.name.as_slice() == name)
+            .map(|e| e.hash)
     }
 
     pub fn is_directory(&self, name: &[u8]) -> Option<bool> {

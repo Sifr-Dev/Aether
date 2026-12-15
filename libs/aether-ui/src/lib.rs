@@ -3,8 +3,8 @@
 extern crate alloc;
 
 pub mod compositor;
-pub mod widgets;
 pub mod text;
+pub mod widgets;
 
 pub struct Point {
     pub x: f32,
@@ -25,6 +25,12 @@ pub type Color = [f32; 4];
 
 impl Rect {
     pub fn new(x: f32, y: f32, w: f32, h: f32) -> Self {
-        Rect { origin: Point { x, y }, size: Size { width: w, height: h } }
+        Rect {
+            origin: Point { x, y },
+            size: Size {
+                width: w,
+                height: h,
+            },
+        }
     }
 }
