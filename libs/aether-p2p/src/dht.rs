@@ -18,7 +18,9 @@ impl RoutingTable {
     pub fn new(local_id: Identity) -> Self {
         let mut buckets = Vec::with_capacity(256);
         for _ in 0..256 {
-            buckets.push(KBucket { entries: Vec::with_capacity(K) });
+            buckets.push(KBucket {
+                entries: Vec::with_capacity(K),
+            });
         }
         RoutingTable { local_id, buckets }
     }
@@ -31,7 +33,11 @@ impl RoutingTable {
         }
         let bucket = &mut self.buckets[bucket_idx];
 
-        if let Some(pos) = bucket.entries.iter().position(|p| p.identity == peer.identity) {
+        if let Some(pos) = bucket
+            .entries
+            .iter()
+            .position(|p| p.identity == peer.identity)
+        {
             bucket.entries.remove(pos);
             bucket.entries.insert(0, peer);
             return true;
@@ -52,8 +58,8 @@ impl RoutingTable {
         for bucket in &self.buckets {
             for node in &bucket.entries {
                 let d = xor_distance(target.as_bytes(), node.identity.as_bytes());
-                let d_val = (d[0] as u32) << 24 | (d[1] as u32) << 16
-                          | (d[2] as u32) << 8 | (d[3] as u32);
+                let d_val =
+                    (d[0] as u32) << 24 | (d[1] as u32) << 16 | (d[2] as u32) << 8 | (d[3] as u32);
                 heap.push((d_val, node.clone()));
                 if heap.len() > k {
                     heap.pop();
@@ -130,11 +136,13 @@ mod tests {
     fn test_insert_and_find() {
         let local = make_id(0);
         let mut rt = RoutingTable::new(local);
-        let peers: Vec<PeerInfo> = (1..5).map(|i| PeerInfo {
-            identity: make_id(i),
-            addrs: Vec::new(),
-            distance: [0u8; 32],
-        }).collect();
+        let peers: Vec<PeerInfo> = (1..5)
+            .map(|i| PeerInfo {
+                identity: make_id(i),
+                addrs: Vec::new(),
+                distance: [0u8; 32],
+            })
+            .collect();
 
         for p in &peers {
             assert!(rt.insert(p.clone()));
@@ -149,8 +157,16 @@ mod tests {
     fn test_insert_duplicate() {
         let local = make_id(0);
         let mut rt = RoutingTable::new(local);
-        let p1 = PeerInfo { identity: make_id(1), addrs: Vec::new(), distance: [0u8; 32] };
-        let p2 = PeerInfo { identity: make_id(2), addrs: Vec::new(), distance: [0u8; 32] };
+        let p1 = PeerInfo {
+            identity: make_id(1),
+            addrs: Vec::new(),
+            distance: [0u8; 32],
+        };
+        let p2 = PeerInfo {
+            identity: make_id(2),
+            addrs: Vec::new(),
+            distance: [0u8; 32],
+        };
         assert!(rt.insert(p1.clone()));
         assert!(rt.insert(p2.clone()));
         assert!(rt.insert(p1.clone()));
@@ -162,7 +178,11 @@ mod tests {
         let local = make_id(0);
         let mut rt = RoutingTable::new(local);
         for i in 0..30 {
-            rt.insert(PeerInfo { identity: make_id(i + 1), addrs: Vec::new(), distance: [0u8; 32] });
+            rt.insert(PeerInfo {
+                identity: make_id(i + 1),
+                addrs: Vec::new(),
+                distance: [0u8; 32],
+            });
         }
         let closest = rt.find_closest(&local, K);
         assert!(closest.len() <= K);
@@ -174,7 +194,11 @@ mod tests {
         let local = make_id(0);
         let mut rt = RoutingTable::new(local);
         for i in 0..100 {
-            rt.insert(PeerInfo { identity: make_id(i as u8 + 1), addrs: Vec::new(), distance: [0u8; 32] });
+            rt.insert(PeerInfo {
+                identity: make_id(i as u8 + 1),
+                addrs: Vec::new(),
+                distance: [0u8; 32],
+            });
         }
         assert!(!rt.is_empty());
     }

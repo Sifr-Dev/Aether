@@ -1,6 +1,5 @@
-use alloc::vec::Vec;
 use alloc::collections::BTreeMap;
-
+use alloc::vec::Vec;
 
 pub struct CryptoStream {
     send_buffer: Vec<u8>,
@@ -52,13 +51,13 @@ impl CryptoStream {
     /// Extract continuous available data from the stream.
     pub fn extract_continuous(&mut self) -> Option<Vec<u8>> {
         let mut continuous_data = Vec::new();
-        
+
         while let Some(data) = self.recv_fragments.remove(&self.recv_next_offset) {
             let len = data.len() as u64;
             continuous_data.extend(data);
             self.recv_next_offset += len;
         }
-        
+
         if continuous_data.is_empty() {
             None
         } else {

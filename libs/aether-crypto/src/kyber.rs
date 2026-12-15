@@ -3,7 +3,7 @@
 //! Public operations obtain fresh entropy from the operating system and report
 //! failures. Fixed-seed operations are deliberately compiled only for tests.
 
-use crate::util::{fill_random, RandomnessError};
+use crate::util::{RandomnessError, fill_random};
 use aether_hash::sha3::*;
 
 const N: usize = 256;
@@ -294,7 +294,7 @@ fn sampled_noise(seed: &[u8; 32], nonce: u8, eta: usize) -> [i32; N] {
 
 fn compress(value: i32, d: usize) -> i32 {
     let q = Q as i64;
-    ((((mod_q(value) as i64) << d) + q / 2) / q & ((1i64 << d) - 1)) as i32
+    (((((mod_q(value) as i64) << d) + q / 2) / q) & ((1i64 << d) - 1)) as i32
 }
 
 fn decompress(value: i32, d: usize) -> i32 {
@@ -377,10 +377,8 @@ fn cpapke_keygen(d: &[u8; 32]) -> ([u8; PUBLIC_KEY_BYTES], [u8; PKE_SECRET_KEY_B
     let mut dk = [0; PKE_SECRET_KEY_BYTES];
     for i in 0..K {
         t[i] = poly_add(&t[i], &e[i]);
-        ek[i * POLYBYTES..(i + 1) * POLYBYTES]
-            .copy_from_slice(&poly_tobytes(&t[i]));
-        dk[i * POLYBYTES..(i + 1) * POLYBYTES]
-            .copy_from_slice(&poly_tobytes(&s[i]));
+        ek[i * POLYBYTES..(i + 1) * POLYBYTES].copy_from_slice(&poly_tobytes(&t[i]));
+        dk[i * POLYBYTES..(i + 1) * POLYBYTES].copy_from_slice(&poly_tobytes(&s[i]));
     }
     ek[K * POLYBYTES..].copy_from_slice(&rho);
     (ek, dk)
@@ -601,11 +599,7 @@ mod tests {
         for i in 0..N {
             let mut expected = 0;
             for j in 0..N {
-                let (index, sign) = if i >= j {
-                    (i - j, 1)
-                } else {
-                    (N + i - j, -1)
-                };
+                let (index, sign) = if i >= j { (i - j, 1) } else { (N + i - j, -1) };
                 expected = add_q(expected, sign * mul_q(a[j], b[index]));
             }
             assert_eq!(actual[i], expected, "coefficient {i}");

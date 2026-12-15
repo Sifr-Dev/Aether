@@ -1,6 +1,6 @@
-use alloc::vec::Vec;
 use crate::*;
 use aether_hash::sha3::sha3_256;
+use alloc::vec::Vec;
 
 pub struct MerkleTree {
     leaves: Vec<[u8; HASH_SIZE]>,
@@ -9,7 +9,10 @@ pub struct MerkleTree {
 
 impl MerkleTree {
     pub fn new() -> Self {
-        MerkleTree { leaves: Vec::new(), levels: Vec::new() }
+        MerkleTree {
+            leaves: Vec::new(),
+            levels: Vec::new(),
+        }
     }
 
     pub fn insert(&mut self, data: &[u8]) {
@@ -63,9 +66,10 @@ impl MerkleTree {
             return self.leaves[0];
         }
         if let Some(top) = self.levels.last()
-            && let Some(&hash) = top.first() {
-                return hash;
-            }
+            && let Some(&hash) = top.first()
+        {
+            return hash;
+        }
         [0u8; HASH_SIZE]
     }
 
@@ -97,8 +101,10 @@ impl MerkleTree {
     }
 
     fn diff_rec(
-        &self, other: &MerkleTree,
-        level: usize, pos: usize,
+        &self,
+        other: &MerkleTree,
+        level: usize,
+        pos: usize,
         max_leaves: usize,
         result: &mut Vec<usize>,
     ) {
@@ -138,12 +144,16 @@ impl MerkleTree {
             if left < max_leaves {
                 let a = self.leaves.get(left);
                 let b = other.leaves.get(left);
-                if a != b { result.push(left); }
+                if a != b {
+                    result.push(left);
+                }
             }
             if right < max_leaves {
                 let a = self.leaves.get(right);
                 let b = other.leaves.get(right);
-                if a != b { result.push(right); }
+                if a != b {
+                    result.push(right);
+                }
             }
         }
     }

@@ -86,7 +86,9 @@ fn official_ml_dsa_87_key_generation_matches_nist() {
 /// deterministic signature.
 #[test]
 fn official_ml_dsa_87_deterministic_signature_matches_nist() {
-    let vector = Vector::new(include_str!("vectors/ml_dsa_87_pure_deterministic_tc61.rsp"));
+    let vector = Vector::new(include_str!(
+        "vectors/ml_dsa_87_pure_deterministic_tc61.rsp"
+    ));
     let sk: [u8; dilithium::SECRET_KEY_BYTES] = vector.array("sk");
     let message = vector.bytes("message");
     let context = vector.bytes("context");
@@ -195,11 +197,7 @@ fn key_generation_and_signature_roundtrip() {
     let message = b"aether ML-DSA-87 roundtrip";
     let signature = dilithium::sign(&keypair.secret_key, message);
 
-    assert!(dilithium::verify(
-        &keypair.public_key,
-        message,
-        &signature
-    ));
+    assert!(dilithium::verify(&keypair.public_key, message, &signature));
 
     let wrong_message = b"aether ML-DSA-87 roundtrip!";
     assert!(!dilithium::verify(

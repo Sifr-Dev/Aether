@@ -6,9 +6,9 @@ use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
+pub mod doc;
 pub mod kv;
 pub mod queue;
-pub mod doc;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DbError {
@@ -26,7 +26,9 @@ pub struct Database {
 
 impl Database {
     pub fn new() -> Self {
-        Database { collections: BTreeMap::new() }
+        Database {
+            collections: BTreeMap::new(),
+        }
     }
 
     pub fn create_collection(&mut self, name: &str) -> Result<()> {

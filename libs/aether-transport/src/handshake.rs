@@ -1,10 +1,11 @@
-use alloc::vec::Vec;
 use crate::{Result, TransportError};
-use aether_identity::{Identity, IdentityBundle};
-use aether_crypto::{kyber, dilithium};
+use aether_crypto::{dilithium, kyber};
 use aether_hash::sha3::sha3_256;
+use aether_identity::{Identity, IdentityBundle};
+use alloc::vec::Vec;
 
-const MESSAGE_SIZE: usize = kyber::PUBLIC_KEY_BYTES + dilithium::PUBLIC_KEY_BYTES + dilithium::SIGNATURE_BYTES;
+const MESSAGE_SIZE: usize =
+    kyber::PUBLIC_KEY_BYTES + dilithium::PUBLIC_KEY_BYTES + dilithium::SIGNATURE_BYTES;
 
 pub struct Handshake {
     state: HandshakeState,
@@ -56,7 +57,7 @@ impl Handshake {
                     Err(_) => return None,
                 };
                 let sig = self.local_identity.sign(&kyber_pk);
-                
+
                 let mut msg = Vec::with_capacity(MESSAGE_SIZE);
                 msg.extend_from_slice(&kyber_pk);
                 msg.extend_from_slice(&self.local_identity.public_key);
@@ -81,11 +82,12 @@ impl Handshake {
             HandshakeState::ServerWait => {
                 let mut kyber_pk = [0u8; kyber::PUBLIC_KEY_BYTES];
                 kyber_pk.copy_from_slice(&msg[..kyber::PUBLIC_KEY_BYTES]);
-                
+
                 let pk_offset = kyber::PUBLIC_KEY_BYTES;
                 let mut remote_dilithium_pk = [0u8; dilithium::PUBLIC_KEY_BYTES];
-                remote_dilithium_pk.copy_from_slice(&msg[pk_offset..pk_offset + dilithium::PUBLIC_KEY_BYTES]);
-                
+                remote_dilithium_pk
+                    .copy_from_slice(&msg[pk_offset..pk_offset + dilithium::PUBLIC_KEY_BYTES]);
+
                 let sig_offset = pk_offset + dilithium::PUBLIC_KEY_BYTES;
                 let mut sig = [0u8; dilithium::SIGNATURE_BYTES];
                 sig.copy_from_slice(&msg[sig_offset..]);
@@ -101,8 +103,9 @@ impl Handshake {
                     Ok(result) => result,
                     Err(_) => return Ok(None),
                 };
-                
-                let mut to_sign = Vec::with_capacity(kyber::CIPHERTEXT_BYTES + kyber::PUBLIC_KEY_BYTES);
+
+                let mut to_sign =
+                    Vec::with_capacity(kyber::CIPHERTEXT_BYTES + kyber::PUBLIC_KEY_BYTES);
                 to_sign.extend_from_slice(&ct);
                 to_sign.extend_from_slice(&kyber_pk);
                 let my_sig = self.local_identity.sign(&to_sign);
@@ -127,13 +130,15 @@ impl Handshake {
 
                 let pk_offset = kyber::CIPHERTEXT_BYTES;
                 let mut remote_dilithium_pk = [0u8; dilithium::PUBLIC_KEY_BYTES];
-                remote_dilithium_pk.copy_from_slice(&msg[pk_offset..pk_offset + dilithium::PUBLIC_KEY_BYTES]);
+                remote_dilithium_pk
+                    .copy_from_slice(&msg[pk_offset..pk_offset + dilithium::PUBLIC_KEY_BYTES]);
 
                 let sig_offset = pk_offset + dilithium::PUBLIC_KEY_BYTES;
                 let mut sig = [0u8; dilithium::SIGNATURE_BYTES];
                 sig.copy_from_slice(&msg[sig_offset..]);
 
-                let mut to_verify = Vec::with_capacity(kyber::CIPHERTEXT_BYTES + kyber::PUBLIC_KEY_BYTES);
+                let mut to_verify =
+                    Vec::with_capacity(kyber::CIPHERTEXT_BYTES + kyber::PUBLIC_KEY_BYTES);
                 to_verify.extend_from_slice(&ct);
                 to_verify.extend_from_slice(kyber_pk);
 

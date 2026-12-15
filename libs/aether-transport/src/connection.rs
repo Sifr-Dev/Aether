@@ -1,11 +1,11 @@
-use alloc::vec::Vec;
-use aether_identity::IdentityBundle;
 use crate::Result;
 use crate::TransportError;
-use crate::handshake::Handshake;
 use crate::channel::{Direction, EncryptedChannel};
 use crate::crypto_stream::CryptoStream;
-use crate::packet::{PacketHeader, Frame, decode_frames, encode_frame};
+use crate::handshake::Handshake;
+use crate::packet::{Frame, PacketHeader, decode_frames, encode_frame};
+use aether_identity::IdentityBundle;
+use alloc::vec::Vec;
 
 #[derive(Debug, PartialEq)]
 pub enum ConnectionState {
@@ -35,7 +35,7 @@ impl Connection {
     pub fn new_initiator(id: u64, local_identity: IdentityBundle) -> Self {
         let mut handshake = Handshake::new_initiator(local_identity.clone());
         let mut crypto_stream = CryptoStream::new();
-        
+
         // Initiator writes the first message immediately
         if let Some(msg) = handshake.next_message() {
             crypto_stream.write(&msg);
@@ -99,7 +99,7 @@ impl Connection {
         if header.packet_number > self.highest_recv_packet {
             self.highest_recv_packet = header.packet_number;
         }
-        
+
         let frames_data = &payload[header_len..];
 
         match self.state {
@@ -111,10 +111,7 @@ impl Connection {
             ConnectionState::Established => {
                 // Parse frames encrypted. The complete frame sequence is the
                 // AEAD payload; individual frames are never encrypted again.
-                let channel = self
-                    .channel
-                    .as_mut()
-                    .ok_or(TransportError::InvalidState)?;
+                let channel = self.channel.as_mut().ok_or(TransportError::InvalidState)?;
                 let mut plaintext = alloc::vec![0u8; frames_data.len()];
                 let len = channel.decrypt(frames_data, &mut plaintext)?;
                 let frames = decode_frames(&plaintext[..len])?;
@@ -130,25 +127,28 @@ impl Connection {
         for frame in frames {
             match frame {
                 Frame::Ack { .. } => {
-                    // Very basic ACK handling for Phase 1. 
+                    // Very basic ACK handling for Phase 1.
                     // In a real implementation we track offsets tied to packet numbers.
                     // Here we'll just optimistically advance the send buffer if handshake finishes.
                 }
                 Frame::Crypto { offset, data } => {
                     self.crypto_stream.receive(offset, data);
-                    
+
                     if let Some(msg) = self.crypto_stream.extract_continuous() {
                         self.handshake_buf.extend(msg);
-                        
+
                         let expected_len = 8787;
-                        
+
                         if self.handshake_buf.len() >= expected_len {
-                            let msg_to_process = self.handshake_buf.drain(..expected_len).collect::<Vec<u8>>();
-                            
+                            let msg_to_process = self
+                                .handshake_buf
+                                .drain(..expected_len)
+                                .collect::<Vec<u8>>();
+
                             if self.state == ConnectionState::Initial {
                                 self.state = ConnectionState::Handshaking;
                             }
-                            
+
                             // Feed message to handshake
                             let res = self.handshake.receive_message(&msg_to_process);
                             if let Ok(Some(reply)) = res {
@@ -156,7 +156,7 @@ impl Connection {
                             } else if let Err(e) = res {
                                 panic!("Handshake error: {:?}", e);
                             }
-                            
+
                             // Check if handshake is complete
                             if self.handshake.is_complete() {
                                 self.state = ConnectionState::Established;
@@ -171,7 +171,11 @@ impl Connection {
                         }
                     }
                 }
-                Frame::Stream { id: _, offset: _, data } => {
+                Frame::Stream {
+                    id: _,
+                    offset: _,
+                    data,
+                } => {
                     // Stream data arrives as plaintext because the whole frame
                     // sequence was decrypted at packet level. Outside the
                     // established state there is no channel, so unencrypted
@@ -188,7 +192,7 @@ impl Connection {
 
     pub fn generate_packets(&mut self) -> Result<Vec<Vec<u8>>> {
         let mut packets = Vec::new();
-        
+
         // Always try to send pending handshake/crypto data first
         while let Some((offset, data)) = self.crypto_stream.read_for_send(1200) {
             let mut packet = alloc::vec![0u8; crate::packet::PACKET_HEADER_SIZE];
@@ -198,15 +202,18 @@ impl Connection {
             };
             header.encode(&mut packet)?;
             self.next_packet_number += 1;
-            
-            let frame = Frame::Crypto { offset, data: data.clone() };
+
+            let frame = Frame::Crypto {
+                offset,
+                data: data.clone(),
+            };
             encode_frame(&frame, &mut packet);
             packets.push(packet);
-            
+
             // For now, immediately mark as acked (optimistic)
             self.crypto_stream.mark_acked(offset + data.len() as u64);
         }
-        
+
         match self.state {
             ConnectionState::Initial | ConnectionState::Handshaking => {
                 // Crypto packets are already generated above.
@@ -222,7 +229,7 @@ impl Connection {
                         // [nonce][ciphertext][tag] around the encoded frames.
                         let mut frame_buf = alloc::vec::Vec::new();
                         let frame = Frame::Stream {
-                            id: 1, // Single stream for RPC
+                            id: 1,     // Single stream for RPC
                             offset: 0, // No proper offset tracking yet
                             data: msg,
                         };
@@ -247,7 +254,7 @@ impl Connection {
             }
             ConnectionState::Closed => {}
         }
-        
+
         Ok(packets)
     }
 }
@@ -283,18 +290,12 @@ mod tests {
         for packet in initiator.generate_packets().unwrap() {
             responder.handle_packet(&packet).unwrap();
         }
-        assert_eq!(
-            responder.receive_messages(),
-            alloc::vec![b"ping".to_vec()]
-        );
+        assert_eq!(responder.receive_messages(), alloc::vec![b"ping".to_vec()]);
 
         responder.send_message(b"pong").unwrap();
         for packet in responder.generate_packets().unwrap() {
             initiator.handle_packet(&packet).unwrap();
         }
-        assert_eq!(
-            initiator.receive_messages(),
-            alloc::vec![b"pong".to_vec()]
-        );
+        assert_eq!(initiator.receive_messages(), alloc::vec![b"pong".to_vec()]);
     }
 }

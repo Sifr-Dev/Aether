@@ -9,7 +9,9 @@ pub struct DocumentStore {
 
 impl DocumentStore {
     pub fn new() -> Self {
-        DocumentStore { collections: BTreeMap::new() }
+        DocumentStore {
+            collections: BTreeMap::new(),
+        }
     }
 
     pub fn insert(&mut self, collection: &str, doc: &[u8]) -> super::Result<[u8; 32]> {
@@ -23,7 +25,8 @@ impl DocumentStore {
     }
 
     pub fn find(&self, collection: &str, id: &[u8; 32]) -> super::Result<Vec<u8>> {
-        self.collections.get(collection)
+        self.collections
+            .get(collection)
             .and_then(|col| col.get(id))
             .cloned()
             .ok_or(super::DbError::NotFound)

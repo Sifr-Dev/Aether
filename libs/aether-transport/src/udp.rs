@@ -6,7 +6,6 @@ const AF_INET6: i32 = 10;
 const SOCK_DGRAM: i32 = 2;
 const IPPROTO_UDP: i32 = 17;
 
-
 #[repr(C)]
 struct SockaddrIn6 {
     sin6_family: u16,
@@ -27,7 +26,7 @@ impl UdpSocket {
 
         // Optional: Disable IPV6_V6ONLY to accept IPv4 via IPv4-mapped IPv6 addresses
         // Not strictly necessary if we only bind to IPv6 any [::]
-        
+
         let addr = SockaddrIn6 {
             sin6_family: AF_INET6 as u16,
             sin6_port: port.to_be(),
@@ -37,11 +36,13 @@ impl UdpSocket {
         };
 
         let addr_bytes = unsafe {
-            core::slice::from_raw_parts(&addr as *const _ as *const u8, core::mem::size_of::<SockaddrIn6>())
+            core::slice::from_raw_parts(
+                &addr as *const _ as *const u8,
+                core::mem::size_of::<SockaddrIn6>(),
+            )
         };
 
-        aether_syscall::linux::bind(fd, addr_bytes)
-            .map_err(|_| TransportError::InvalidState)?;
+        aether_syscall::linux::bind(fd, addr_bytes).map_err(|_| TransportError::InvalidState)?;
 
         Ok(UdpSocket { fd })
     }
@@ -55,8 +56,11 @@ impl UdpSocket {
             sin6_scope_id: 0,
         };
 
-        let dest = Some((&addr as *const _ as *const u8, core::mem::size_of::<SockaddrIn6>() as u32));
-        
+        let dest = Some((
+            &addr as *const _ as *const u8,
+            core::mem::size_of::<SockaddrIn6>() as u32,
+        ));
+
         unsafe {
             aether_syscall::linux::sendto(self.fd, buf, 64, dest)
                 .map_err(|_| TransportError::ConnectionLost)
@@ -71,11 +75,12 @@ impl UdpSocket {
         };
 
         if let Some((addr_buf, len)) = src
-            && len as usize == core::mem::size_of::<SockaddrIn6>() {
-                let addr = unsafe { &*(addr_buf.as_ptr() as *const SockaddrIn6) };
-                return Ok((size, addr.sin6_addr, u16::from_be(addr.sin6_port)));
-            }
-        
+            && len as usize == core::mem::size_of::<SockaddrIn6>()
+        {
+            let addr = unsafe { &*(addr_buf.as_ptr() as *const SockaddrIn6) };
+            return Ok((size, addr.sin6_addr, u16::from_be(addr.sin6_port)));
+        }
+
         // If we get here, it wasn't a valid IPv6 sockaddr, maybe it was IPv4.
         // For Phase 1 we only parse IPv6.
         Err(TransportError::InvalidMessage)

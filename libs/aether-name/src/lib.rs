@@ -47,14 +47,19 @@ impl NameResolver {
         Err(NameError::ResolutionFailed)
     }
 
-    pub fn register(&mut self, name: &str, target: &Identity, registrar: &Identity) -> Result<NameRecord> {
+    pub fn register(
+        &mut self,
+        name: &str,
+        target: &Identity,
+        registrar: &Identity,
+    ) -> Result<NameRecord> {
         if name.len() > MAX_NAME_LENGTH {
             return Err(NameError::NameTooLong);
         }
-        
+
         let now = aether_syscall::linux::now_nanos().unwrap_or(0) / 1_000_000_000;
         let expires_at = now + 86400; // 1 day validity
-        
+
         // For Phase 0, we don't actually sign, we just create a dummy signature
         let record = NameRecord {
             name: name.as_bytes().to_vec(),
@@ -63,9 +68,10 @@ impl NameResolver {
             signature: [0u8; aether_crypto::dilithium::SIGNATURE_BYTES],
             expires_at,
         };
-        
-        self.records.insert(alloc::string::String::from(name), record.clone());
-        
+
+        self.records
+            .insert(alloc::string::String::from(name), record.clone());
+
         Ok(record)
     }
 }

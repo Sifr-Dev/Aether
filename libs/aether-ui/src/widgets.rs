@@ -1,5 +1,5 @@
-use alloc::vec::Vec;
 use crate::*;
+use alloc::vec::Vec;
 
 pub struct Button {
     pub rect: Rect,
@@ -14,7 +14,12 @@ impl Button {
         for c in label.chars() {
             chars.push(c);
         }
-        Button { rect: Rect::new(0.0, 0.0, 100.0, 32.0), label: chars, pressed: false, enabled: true }
+        Button {
+            rect: Rect::new(0.0, 0.0, 100.0, 32.0),
+            label: chars,
+            pressed: false,
+            enabled: true,
+        }
     }
 }
 
@@ -27,7 +32,12 @@ pub struct TextInput {
 
 impl TextInput {
     pub fn new() -> Self {
-        TextInput { rect: Rect::new(0.0, 0.0, 300.0, 32.0), content: Vec::new(), cursor_pos: 0, focused: false }
+        TextInput {
+            rect: Rect::new(0.0, 0.0, 300.0, 32.0),
+            content: Vec::new(),
+            cursor_pos: 0,
+            focused: false,
+        }
     }
 }
 

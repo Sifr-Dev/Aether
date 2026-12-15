@@ -1,8 +1,8 @@
 use alloc::vec::Vec;
 use core::cmp::Ordering;
 
-use aether_hash::sha3;
 use crate::*;
+use aether_hash::sha3;
 
 pub type LamportTs = u64;
 pub type SiteId = [u8; 32];
@@ -64,7 +64,7 @@ impl TextCrdt {
         let mut visible_count = 0;
         let mut insert_idx = 0;
         let mut parent_left = None;
-        
+
         if pos > 0 {
             for (i, item) in self.items.iter().enumerate() {
                 if !item.is_deleted {
@@ -80,17 +80,24 @@ impl TextCrdt {
                 return Err(SyncError::InvalidState);
             }
         }
-        
-        let op_id = OpId { site, seq: self.items.len() as u64, ts };
-        
-        self.items.insert(insert_idx, CharItem {
-            id: op_id,
-            char: c,
-            is_deleted: false,
-            parent_left,
-            parent_right: None,
-        });
-        
+
+        let op_id = OpId {
+            site,
+            seq: self.items.len() as u64,
+            ts,
+        };
+
+        self.items.insert(
+            insert_idx,
+            CharItem {
+                id: op_id,
+                char: c,
+                is_deleted: false,
+                parent_left,
+                parent_right: None,
+            },
+        );
+
         Ok(())
     }
 
@@ -117,7 +124,11 @@ impl TextCrdt {
     }
 
     pub fn get_text(&self) -> Vec<char> {
-        self.items.iter().filter(|i| !i.is_deleted).map(|i| i.char).collect()
+        self.items
+            .iter()
+            .filter(|i| !i.is_deleted)
+            .map(|i| i.char)
+            .collect()
     }
 
     pub fn get_hash(&self) -> [u8; HASH_SIZE] {
@@ -153,18 +164,18 @@ mod tests {
     fn test_text_crdt() {
         let mut crdt = TextCrdt::new();
         let site = [1u8; 32];
-        
+
         crdt.insert(site, 0, 'h', 1).unwrap();
         crdt.insert(site, 1, 'e', 2).unwrap();
         crdt.insert(site, 2, 'l', 3).unwrap();
         crdt.insert(site, 3, 'l', 4).unwrap();
         crdt.insert(site, 4, 'o', 5).unwrap();
-        
+
         assert_eq!(crdt.get_text(), alloc::vec!['h', 'e', 'l', 'l', 'o']);
-        
+
         crdt.delete(site, 4, 6).unwrap(); // delete 'o'
         assert_eq!(crdt.get_text(), alloc::vec!['h', 'e', 'l', 'l']);
-        
+
         crdt.insert(site, 4, 'p', 7).unwrap(); // insert 'p'
         assert_eq!(crdt.get_text(), alloc::vec!['h', 'e', 'l', 'l', 'p']);
     }

@@ -7,7 +7,9 @@ pub struct MessageQueue {
 
 impl MessageQueue {
     pub fn new() -> Self {
-        MessageQueue { messages: VecDeque::new() }
+        MessageQueue {
+            messages: VecDeque::new(),
+        }
     }
 
     pub fn push(&mut self, data: &[u8]) -> super::Result<()> {

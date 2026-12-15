@@ -2,8 +2,6 @@
 
 extern crate alloc;
 
-
-
 pub mod crdt;
 pub mod merkle;
 pub mod protocol;

@@ -7,9 +7,9 @@ use aether_identity::Identity;
 use aether_runtime::WasmModule;
 use alloc::vec::Vec;
 
+pub mod credit;
 pub mod scheduler;
 pub mod verification;
-pub mod credit;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComputeError {

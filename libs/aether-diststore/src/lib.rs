@@ -2,12 +2,12 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
 use aether_store::BlockRef;
+use alloc::vec::Vec;
 
 pub mod erasure;
-pub mod repair;
 pub mod policy;
+pub mod repair;
 
 pub const DEFAULT_DATA_SHARDS: usize = 8;
 pub const DEFAULT_PARITY_SHARDS: usize = 4;

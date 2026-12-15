@@ -52,7 +52,10 @@ impl NetworkSimulation {
     /// Bernoulli trial using a deterministic hash of the packet counter.
     /// Each call is an independent trial with probability `rate` of returning true.
     fn bernoulli_trial(&self, rate: f32) -> bool {
-        let state = self.packets_sent.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        let state = self
+            .packets_sent
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         let hash = state ^ (state >> 16);
         (hash as f64 / u64::MAX as f64) < rate as f64
     }
