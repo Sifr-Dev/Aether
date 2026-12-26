@@ -1,9 +1,9 @@
-# Verification — 2025-12-24
+# Verification - 2025-12-24
 
 TLC jar downloaded from the documented URL:
 
 ```
-curl -sSLo /tmp/opencode/tla2tools.jar \
+curl -sSLo /tmp/tla2tools.jar \
   https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
 # 4,514,300 bytes, sha256 05d7411488abe0abaa2a9f6c8cbb2a1cfa5003e25775b3b8e4c80999bb32f63e
 ```
@@ -15,7 +15,7 @@ were produced by `TLC2 Version 2.19 of 08 August 2024`. The numbers below still
 match the committed logs exactly.
 
 ```
-cd aether-tla && TLA_JAR=/tmp/opencode/tla2tools.jar sh run.sh
+cd aether-tla && TLA_JAR=/tmp/tla2tools.jar sh run.sh
 ```
 
 ```
