@@ -172,14 +172,14 @@ fuzzing، ولا تحليل صوري. نموذج القدرات غير مفرو�
 - [الوثائق العربية](docs/ar/)
 - [مصدر متجهات NIST](libs/aether-crypto/tests/vectors/PROVENANCE.md)
 
-<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://sifr.is-a.dev/p/aether/">Aether</a> · part of <a href="https://sifr.is-a.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
+<p align="center"><picture><source media="(prefers-color-scheme: light)" srcset="assets/brand/lockup-horizontal-light.svg"><img src="assets/brand/lockup-horizontal-dark.svg" alt="Sifr" width="240"></picture><br><sub><a href="https://salahi.dev/work/aether">Aether</a> · part of <a href="https://salahi.dev">Sifr</a> · <a href="assets/brand/README.md">Brand assets</a></sub></p>
 
 ## الترخيص
 
-MIT. حقوق النشر (c) 2026 Mohamed Salahy. راجع [LICENSE](LICENSE).
+MIT. حقوق النشر (c) 2026 Mohamed Abdullah Salahi. راجع [LICENSE](LICENSE).
 
 ---
 
-المؤلف: Mohamed Salahy
+المؤلف: Mohamed Abdullah Salahi
 
 </div>

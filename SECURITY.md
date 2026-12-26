@@ -4,7 +4,7 @@
 
 Please report suspected vulnerabilities privately by email:
 
-**Mohamedabdullahsalahi@gmail.com**
+**mohamed@salahi.dev**
 
 Do not open a public issue for a suspected vulnerability.
 

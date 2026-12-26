@@ -13,7 +13,7 @@ impl Font {
     }
 
     pub fn measure(&self, text: &[char]) -> (f32, f32) {
-        // Phase 0: Monospace approximation
+        // Monospace approximation
         let char_width = self.size * 0.6;
         let total_width = text.len() as f32 * char_width;
         (total_width, self.size)

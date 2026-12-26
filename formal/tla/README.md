@@ -44,4 +44,4 @@ The last command exits with an invariant violation. That is the expected result.
 
 ## Licence
 
-MIT. Mohamed Salahy, Salahy@tutanota.com.
+MIT. Mohamed Abdullah Salahi, mohamed@salahi.dev.

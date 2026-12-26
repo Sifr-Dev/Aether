@@ -127,7 +127,7 @@ impl Connection {
         for frame in frames {
             match frame {
                 Frame::Ack { .. } => {
-                    // Very basic ACK handling for Phase 1.
+                    // Very basic ACK handling.
                     // In a real implementation we track offsets tied to packet numbers.
                     // Here we'll just optimistically advance the send buffer if handshake finishes.
                 }

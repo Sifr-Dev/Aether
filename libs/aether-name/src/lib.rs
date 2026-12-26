@@ -60,7 +60,7 @@ impl NameResolver {
         let now = aether_syscall::linux::now_nanos().unwrap_or(0) / 1_000_000_000;
         let expires_at = now + 86400; // 1 day validity
 
-        // For Phase 0, we don't actually sign, we just create a dummy signature
+        // Placeholder: nothing is signed yet, the record carries a dummy signature
         let record = NameRecord {
             name: name.as_bytes().to_vec(),
             target: *target,

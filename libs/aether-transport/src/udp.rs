@@ -82,7 +82,7 @@ impl UdpSocket {
         }
 
         // If we get here, it wasn't a valid IPv6 sockaddr, maybe it was IPv4.
-        // For Phase 1 we only parse IPv6.
+        // Only IPv6 addresses are parsed.
         Err(TransportError::InvalidMessage)
     }
 }

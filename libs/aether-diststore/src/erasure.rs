@@ -53,7 +53,7 @@ pub fn encode(data: &[u8], data_shards: usize, parity_shards: usize) -> Result<V
 }
 
 pub fn decode(shards: &[Vec<u8>], data_shards: usize) -> Result<Vec<u8>> {
-    // For Phase 0, we assume the first `data_shards` are intact.
+    // Simplified: assumes the first `data_shards` are intact.
     // Full Reed-Solomon decoding requires matrix inversion which is complex.
     // If we have the original data shards, just concatenate.
     if shards.len() < data_shards {

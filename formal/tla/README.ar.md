@@ -44,4 +44,4 @@ java -cp tla2tools.jar tlc2.TLC -cleanup -config AetherCrdtMerge-dup-id.cfg Aeth
 
 ## الرخصة
 
-MIT. Mohamed Salahy، Salahy@tutanota.com.
+MIT. Mohamed Abdullah Salahi، mohamed@salahi.dev.

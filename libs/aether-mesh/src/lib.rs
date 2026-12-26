@@ -52,7 +52,7 @@ impl MeshNode {
     }
 
     pub fn route_message(&self, target: &Identity, data: &[u8]) -> Result<Vec<u8>> {
-        // Find a circuit or create one. For Phase 0, we assume a direct route or stub route.
+        // Find a circuit or create one. For now, assume a direct route or stub route.
         // We will just build an onion packet with a single hop (the target) for simplicity,
         // or a simulated 3-hop route if we had one.
         // Since we don't have key exchange for the circuit yet, we use a zero key for the stub.

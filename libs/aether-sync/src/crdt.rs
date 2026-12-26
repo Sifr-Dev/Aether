@@ -108,7 +108,7 @@ impl TextCrdt {
                 if visible_count == pos {
                     item.is_deleted = true;
                     // In a real CRDT, we would also emit an operation with `ts` and `site`.
-                    // For Phase 0 local deletes, we just mark it deleted.
+                    // Local deletes: mark the item deleted.
                     return Ok(());
                 }
                 visible_count += 1;
