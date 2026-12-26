@@ -1,4 +1,4 @@
-// ——— ChaCha20 ———
+// --- ChaCha20 ---
 
 const CHACHA_CONST: [u32; 4] = [0x61707865, 0x3320646e, 0x79622d32, 0x6b206574];
 
@@ -148,7 +148,7 @@ fn xor_keystream(
     }
 }
 
-// ——— Poly1305 (5-limb 26-bit arithmetic, incremental) ———
+// --- Poly1305 (5-limb 26-bit arithmetic, incremental) ---
 
 struct Poly1305Ctx {
     r: [u64; 5],
@@ -371,7 +371,7 @@ impl Poly1305Ctx {
     }
 }
 
-// ——— XChaCha20Poly1305 AEAD ———
+// --- XChaCha20Poly1305 AEAD ---
 
 pub struct XChaCha20Poly1305 {
     key: [u8; 32],
@@ -451,7 +451,7 @@ impl XChaCha20Poly1305 {
     }
 }
 
-// ——— AES-256 ———
+// --- AES-256 ---
 
 const fn gf256_mul_const(a: u8, b: u8) -> u8 {
     let mut p = 0u8;
@@ -610,7 +610,7 @@ fn aes256_encrypt_block(block: &[u8; 16], rk: &[u8; 240]) -> [u8; 16] {
     state
 }
 
-// ——— GHASH (with 4-bit window multiplication) ———
+// --- GHASH (with 4-bit window multiplication) ---
 
 const GHASH_R: u128 = 0xE1000000000000000000000000000000;
 
@@ -725,7 +725,7 @@ impl GhashCtx {
     }
 }
 
-// ——— Aes256Gcm ———
+// --- Aes256Gcm ---
 
 pub struct Aes256Gcm {
     key: [u8; 32],
