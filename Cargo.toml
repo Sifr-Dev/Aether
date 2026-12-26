@@ -1,31 +1,31 @@
 [workspace]
 resolver = "2"
 members = [
-    # Layer 0 — Foundation
+    # Layer 0 - Foundation
     "libs/aether-syscall",
     "libs/aether-hash",
-    # Layer 1 — Core Primitives
+    # Layer 1 - Core Primitives
     "libs/aether-crypto",
     "libs/aether-identity",
     "libs/aether-capability",
-    # Layer 2 — Local Storage
+    # Layer 2 - Local Storage
     "libs/aether-store",
     "libs/aether-fs",
-    # Layer 3 — Transport
+    # Layer 3 - Transport
     "libs/aether-transport",
     "libs/aether-relay",
-    # Layer 4 — Mesh Network
+    # Layer 4 - Mesh Network
     "libs/aether-p2p",
     "libs/aether-mesh",
     "libs/aether-name",
-    # Layer 5 — State & Replication
+    # Layer 5 - State & Replication
     "libs/aether-sync",
     "libs/aether-diststore",
-    # Layer 6 — Compute
+    # Layer 6 - Compute
     "libs/aether-runtime",
     "libs/aether-compute",
     "libs/aether-db",
-    # Layer 7 — Interface
+    # Layer 7 - Interface
     "libs/aether-ui",
     # Test Infrastructure
     "libs/aether-net",
